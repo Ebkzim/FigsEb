@@ -1,4 +1,4 @@
-import { assertFileSize, FigsError, type SniffedMedia } from '@figseb/core'
+import { assertFileSize, FigsError, LIMITS, type SniffedMedia } from '@figseb/core'
 import { decodeAudio, type PcmAudio } from './audio'
 import { readHead } from './bytes'
 import { sniff } from './sniff'
@@ -27,5 +27,8 @@ export async function loadVisual(file: Inspected): Promise<VisualSource> {
 
 export async function loadAudio(file: Inspected): Promise<PcmAudio> {
   if (file.media.category === 'image') throw new FigsError('unsupported-format')
+  if (file.media.category === 'video') {
+    return decodeAudio(file.blob, { streaming: true, maxMs: LIMITS.videoMaxMs })
+  }
   return decodeAudio(file.blob)
 }
