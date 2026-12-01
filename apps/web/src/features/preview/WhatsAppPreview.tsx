@@ -1,9 +1,9 @@
 import type { Crop } from '@figseb/core'
-import type { PcmAudio } from '@figseb/media'
 import { AnimatePresence, motion } from 'motion/react'
-import { useEffect, useRef, useState } from 'react'
+import { memo, useEffect, useRef, useState } from 'react'
 import { useAnimationFrame } from '../../hooks/useAnimationFrame'
 import { useSounding } from '../../hooks/useClock'
+import type { LazyClip } from '../../lib/clip'
 import type { PreviewClock } from '../../lib/clock'
 import { Icon } from '../../ui/Icon'
 import { rise } from '../../ui/motion'
@@ -16,7 +16,7 @@ interface WhatsAppPreviewProps {
   readonly crop: Crop
   readonly matte: string | null
   readonly clock: PreviewClock
-  readonly clip: PcmAudio | null
+  readonly clip: LazyClip | null
   readonly paused: boolean
 }
 
@@ -25,7 +25,7 @@ function clockLabel(): string {
   return `${now.getHours()}:${String(now.getMinutes()).padStart(2, '0')}`
 }
 
-export function WhatsAppPreview({
+export const WhatsAppPreview = memo(function WhatsAppPreview({
   frames,
   crop,
   matte,
@@ -69,7 +69,7 @@ export function WhatsAppPreview({
   const toggle = () => {
     if (!clip) return
     if (sounding) clock.mute()
-    else void clock.unmute(clip)
+    else void clock.unmute(clip.get())
   }
 
   return (
@@ -116,4 +116,4 @@ export function WhatsAppPreview({
       </div>
     </motion.section>
   )
-}
+})
