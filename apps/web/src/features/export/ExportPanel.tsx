@@ -57,32 +57,18 @@ export function ExportPanel(props: ExportPanelProps) {
       <header className={styles.header}>
         <h2 className={styles.title}>formato</h2>
         <AnimatePresence mode="wait" initial={false}>
-          <motion.span
-            key={props.format}
-            className={styles.hint}
-            initial={{ opacity: 0, y: 4 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -4 }}
-            transition={{ duration: 0.16 }}
-          >
-            {HINTS[props.format]}
-          </motion.span>
-        </AnimatePresence>
-      </header>
-
-      <Segmented label="formato" value={props.format} options={options} onChange={props.onFormat} />
-
-      <AnimatePresence initial={false}>
-        {props.showMatte && (
-          <motion.div
-            className={styles.matte}
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={spring}
-          >
-            <span className={styles.label}>fundo</span>
-            <div className={styles.swatches} role="radiogroup" aria-label="fundo">
+          {props.showMatte ? (
+            <motion.div
+              key="matte"
+              className={styles.swatches}
+              role="radiogroup"
+              aria-label="fundo"
+              initial={{ opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.16 }}
+            >
+              <span className={styles.label}>fundo</span>
               {MATTES.map((color) => (
                 <motion.button
                   key={color}
@@ -99,10 +85,23 @@ export function ExportPanel(props: ExportPanelProps) {
                   onClick={() => props.onMatte(color)}
                 />
               ))}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+            </motion.div>
+          ) : (
+            <motion.span
+              key={props.format}
+              className={styles.hint}
+              initial={{ opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.16 }}
+            >
+              {HINTS[props.format]}
+            </motion.span>
+          )}
+        </AnimatePresence>
+      </header>
+
+      <Segmented label="formato" value={props.format} options={options} onChange={props.onFormat} />
 
       <div className={styles.action}>
         <Button

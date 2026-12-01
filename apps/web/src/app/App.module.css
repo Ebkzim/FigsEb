@@ -1,53 +1,66 @@
 .app {
+  --header: 56px;
+  --side: 340px;
+  --gutter: var(--space-5);
   display: flex;
   flex-direction: column;
-  min-height: 100%;
-  padding-bottom: env(safe-area-inset-bottom);
+  height: 100dvh;
+  overflow: hidden;
 }
 
 .header {
-  position: sticky;
-  top: 0;
+  flex: none;
   z-index: 10;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 60px;
-  padding: 0 var(--space-5);
+  height: var(--header);
+  padding: 0 var(--gutter);
   padding-top: env(safe-area-inset-top);
-  background: color-mix(in srgb, var(--bg) 82%, transparent);
-  backdrop-filter: blur(12px);
 }
 
 .main {
   flex: 1;
+  min-height: 0;
   display: flex;
   justify-content: center;
-  padding: var(--space-5);
+  padding: var(--space-2) var(--gutter) var(--gutter);
 }
 
 .empty {
   display: grid;
   place-items: center;
   width: 100%;
-  min-height: calc(100dvh - 160px);
+  height: 100%;
 }
 
 .editor {
+  --below: 108px;
+  --stage-side: min(
+    600px,
+    calc(100dvh - var(--header) - var(--space-2) - var(--gutter) - var(--below)),
+    calc(100vw - var(--side) - var(--space-7) - var(--gutter) * 2)
+  );
   display: grid;
-  grid-template-columns: minmax(0, 560px) 360px;
+  grid-template-columns: var(--stage-side) var(--side);
   align-items: start;
   align-content: start;
+  justify-content: center;
   gap: var(--space-7);
   width: 100%;
-  max-width: 1000px;
-  padding-top: var(--space-4);
+  height: 100%;
+  min-height: 0;
+}
+
+.editor[data-trim] {
+  --below: 292px;
 }
 
 .stage {
   display: flex;
   flex-direction: column;
-  gap: var(--space-6);
+  gap: var(--space-5);
+  min-width: 0;
 }
 
 .stack {
@@ -69,26 +82,39 @@
 .side {
   display: flex;
   flex-direction: column;
-  gap: var(--space-7);
-  position: sticky;
-  top: 84px;
+  gap: var(--space-4);
+  max-height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
 }
 
-@media (max-width: 920px) {
+.side::-webkit-scrollbar {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .app {
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+
   .editor {
+    --stage-side: 100%;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-6);
     max-width: 520px;
-    padding-top: 0;
+    height: auto;
   }
 
   .side {
-    position: static;
-    gap: var(--space-6);
+    max-height: none;
+    overflow: visible;
   }
 
   .main {
-    padding: var(--space-3) var(--space-4) var(--space-6);
+    padding: var(--space-2) var(--space-4) var(--space-6);
   }
 
   .header {

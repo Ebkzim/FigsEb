@@ -49,6 +49,7 @@ export function Editor(props: EditorProps) {
   return (
     <motion.div
       className={styles.editor}
+      data-trim={composition.clipBounds ? '' : undefined}
       variants={stagger}
       initial="hidden"
       animate="show"
@@ -89,6 +90,9 @@ export function Editor(props: EditorProps) {
           onClip={(next) => dispatch({ type: 'clip', clip: next })}
           onLength={(length) => dispatch({ type: 'length', length })}
         />
+      </motion.div>
+
+      <motion.aside className={styles.side} variants={stagger}>
         <WhatsAppPreview
           frames={frames}
           crop={state.crop}
@@ -97,9 +101,6 @@ export function Editor(props: EditorProps) {
           clip={clip}
           paused={exporting}
         />
-      </motion.div>
-
-      <motion.aside className={styles.side} variants={stagger}>
         <motion.div variants={rise}>
           <SoundPanel
             composition={composition}
