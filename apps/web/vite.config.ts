@@ -2,6 +2,18 @@ import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
+function relayOrigin(): string | null {
+  const value = process.env.VITE_FIGSEB_SERVER
+  if (!value) return null
+  try {
+    return new URL(value).origin
+  } catch {
+    throw new Error(`invalid VITE_FIGSEB_SERVER: ${value}`)
+  }
+}
+
+const RELAY = relayOrigin()
+
 const CSP = [
   "default-src 'self'",
   "script-src 'self' 'wasm-unsafe-eval'",
@@ -10,7 +22,7 @@ const CSP = [
   "media-src 'self' blob:",
   "font-src 'self'",
   "worker-src 'self' blob:",
-  "connect-src 'self' blob: data:",
+  `connect-src 'self' blob: data:${RELAY ? ` ${RELAY}` : ''}`,
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'none'",

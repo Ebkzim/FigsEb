@@ -50,3 +50,13 @@
 .grow {
   flex: 1;
 }
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.whatsapp {
+  width: 100%;
+}

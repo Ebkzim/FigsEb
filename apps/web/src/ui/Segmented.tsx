@@ -7,6 +7,7 @@ export interface SegmentedOption<T extends string | number> {
   readonly value: T
   readonly label: string
   readonly disabled?: boolean
+  readonly hint?: string
 }
 
 interface SegmentedProps<T extends string | number> {
@@ -34,6 +35,7 @@ export function Segmented<T extends string | number>({
             role="radio"
             aria-checked={active}
             disabled={option.disabled}
+            title={option.disabled ? option.hint : undefined}
             className={styles.option}
             data-active={active || undefined}
             onClick={() => onChange(option.value)}
