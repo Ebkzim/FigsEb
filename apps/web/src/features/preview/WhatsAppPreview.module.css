@@ -11,24 +11,64 @@
 }
 
 .chat {
-  --chat: #efeae2;
-  --pill: rgb(0 0 0 / 28%);
+  --wa-bg: #f6f3ec;
+  --wa-doodle: #d9d6ce;
+  --wa-pill: #ffffff;
+  --wa-pill-text: #667781;
+  --wa-forward: rgb(0 0 0 / 16%);
+  --wa-forward-icon: #ffffff;
+  position: relative;
+  overflow: hidden;
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-sm);
-  background: var(--chat);
+  background: var(--wa-bg);
+  isolation: isolate;
   transition: background-color var(--base) var(--ease);
+}
+
+.chat::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--wa-doodle);
+  mask: url('../../assets/doodles.svg') 0 0 / 176px 176px repeat;
 }
 
 @media (prefers-color-scheme: dark) {
   .chat {
-    --chat: #0b141a;
-    --pill: rgb(0 0 0 / 45%);
+    --wa-bg: #0b0b0b;
+    --wa-doodle: #1c1c1c;
+    --wa-pill: #4b4a4a;
+    --wa-pill-text: rgb(255 255 255 / 72%);
+    --wa-forward: #5c5c5c;
+    --wa-forward-icon: #e9e9e9;
   }
 }
 
 .row {
   display: flex;
+  align-items: center;
   justify-content: flex-end;
+  gap: var(--space-3);
+}
+
+.forward {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-bottom: 22px;
+  border-radius: 50%;
+  background: var(--wa-forward);
+  color: var(--wa-forward-icon);
+}
+
+.message {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
 }
 
 .sticker {
@@ -52,7 +92,7 @@
   width: 26px;
   height: 26px;
   border-radius: 50%;
-  background: rgb(0 0 0 / 48%);
+  background: rgb(0 0 0 / 52%);
   color: #ffffff;
   backdrop-filter: blur(6px);
 }
@@ -63,16 +103,14 @@
 }
 
 .meta {
-  position: absolute;
-  right: 4px;
-  bottom: 4px;
   display: inline-flex;
   align-items: center;
-  gap: 3px;
-  padding: 1px 6px;
-  border-radius: 9px;
-  background: var(--pill);
-  color: #ffffff;
-  font-size: 10.5px;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: var(--wa-pill);
+  color: var(--wa-pill-text);
+  font-size: 11px;
   font-variant-numeric: tabular-nums;
+  box-shadow: 0 1px 0.5px rgb(11 20 26 / 13%);
 }
