@@ -30,6 +30,7 @@ export class MicRecorder {
   #startedAt = 0
   #timer: ReturnType<typeof setTimeout> | null = null
   #done: Promise<Recording> | null = null
+  #cancelled = false
 
   get elapsedMs(): number {
     return this.#startedAt ? performance.now() - this.#startedAt : 0
@@ -38,10 +39,16 @@ export class MicRecorder {
   async start(onLimit: () => void): Promise<void> {
     if (!canRecord()) throw new FigsError('unsupported-browser')
     try {
-      this.#stream = await navigator.mediaDevices.getUserMedia({
+      const stream = await navigator.mediaDevices.getUserMedia({
         audio: { echoCancellation: true, noiseSuppression: true },
       })
+      if (this.#cancelled) {
+        stream.getTracks().forEach((track) => track.stop())
+        throw new FigsError('aborted')
+      }
+      this.#stream = stream
     } catch (error) {
+      if (error instanceof FigsError) throw error
       const denied = error instanceof DOMException && error.name === 'NotAllowedError'
       throw new FigsError(denied ? 'permission-denied' : 'unsupported-browser', undefined, {
         cause: error,
@@ -92,6 +99,7 @@ export class MicRecorder {
   }
 
   cancel(): void {
+    this.#cancelled = true
     this.#done?.catch(() => undefined)
     if (this.#recorder && this.#recorder.state !== 'inactive') this.#recorder.stop()
     this.#release()
