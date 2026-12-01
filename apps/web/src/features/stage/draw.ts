@@ -26,7 +26,7 @@ export function paintSource(
 ): void {
   const rect = cropRect(size, crop)
   ctx.imageSmoothingEnabled = true
-  ctx.imageSmoothingQuality = 'high'
+  ctx.imageSmoothingQuality = 'medium'
   ctx.drawImage(source, rect.x, rect.y, rect.side, rect.side, 0, 0, side, side)
 }
 
