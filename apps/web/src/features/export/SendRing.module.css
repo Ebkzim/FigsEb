@@ -1,0 +1,47 @@
+.ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+}
+
+.ring > svg {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+}
+
+.track {
+  fill: none;
+  stroke: var(--line);
+}
+
+.bar {
+  fill: none;
+  stroke: var(--text);
+  stroke-linecap: round;
+}
+
+.core {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--sunken);
+  color: var(--text);
+  transition:
+    background-color var(--base) var(--ease),
+    color var(--base) var(--ease);
+}
+
+.core[data-done] {
+  background: var(--invert-bg);
+  color: var(--invert-text);
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+}

@@ -23,7 +23,7 @@ export type RelayEvent =
   | { readonly state: 'linking' }
   | { readonly state: 'qr'; readonly svg: string }
   | { readonly state: 'code'; readonly code: string }
-  | { readonly state: 'sending' }
+  | { readonly state: 'sending'; readonly progress?: number }
   | { readonly state: 'sent' }
   | { readonly state: 'error'; readonly code: RelayErrorCode }
 

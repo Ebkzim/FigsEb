@@ -3,9 +3,9 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { useRelay, type RelayPhase } from '../../hooks/useRelay'
 import { relayMessage } from '../../lib/relay'
 import { Button } from '../../ui/Button'
-import { Icon } from '../../ui/Icon'
 import { ease, spring } from '../../ui/motion'
 import { Segmented } from '../../ui/Segmented'
+import { SendRing } from './SendRing'
 import styles from './WhatsAppPanel.module.css'
 
 type Method = 'qr' | 'phone'
@@ -99,6 +99,7 @@ function showsPhoneForm(phase: RelayPhase, method: Method): boolean {
 
 function bodyKey(phase: RelayPhase, method: Method): string {
   if (showsPhoneForm(phase, method)) return 'phone-form'
+  if (phase.phase === 'sending' || phase.phase === 'sent') return 'delivery'
   if (method === 'qr' && phase.phase === 'code') return 'linking'
   return phase.phase
 }
@@ -130,29 +131,31 @@ function Body({ phase, method, phone, onPhone, onSubmit, onRetry }: BodyProps) {
       </motion.div>
     )
   }
-  if (phase.phase === 'sent') {
+  if (phase.phase === 'sending' || phase.phase === 'sent') {
+    const done = phase.phase === 'sent'
     return (
       <motion.div className={styles.center} {...fade}>
+        <SendRing progress={done ? 1 : phase.progress} done={done} />
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.span
+            key={done ? 'done' : 'sending'}
+            className={styles.message}
+            initial={{ opacity: 0, y: 4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.16 }}
+          >
+            {done ? 'enviada' : 'enviando'}
+          </motion.span>
+        </AnimatePresence>
         <motion.span
-          className={styles.done}
-          initial={{ scale: 0.4, rotate: -20 }}
-          animate={{ scale: 1, rotate: 0 }}
-          transition={spring}
+          className={styles.hint}
+          initial={false}
+          animate={{ opacity: done ? 1 : 0 }}
+          transition={{ duration: 0.2, delay: done ? 0.2 : 0 }}
         >
-          <Icon name="check" size={26} />
+          abra a conversa com você mesmo no whatsapp
         </motion.span>
-        <span className={styles.message}>enviada</span>
-        <span className={styles.hint}>abra a conversa com você mesmo no whatsapp</span>
-      </motion.div>
-    )
-  }
-  if (phase.phase === 'sending') {
-    return (
-      <motion.div className={styles.center} {...fade}>
-        <span className={styles.pulse}>
-          <Icon name="chat" size={24} />
-        </span>
-        <span className={styles.message}>enviando</span>
       </motion.div>
     )
   }

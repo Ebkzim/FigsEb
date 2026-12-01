@@ -16,7 +16,7 @@ export type RelayPhase =
   | { readonly phase: 'linking' }
   | { readonly phase: 'qr'; readonly svg: string }
   | { readonly phase: 'code'; readonly code: string }
-  | { readonly phase: 'sending' }
+  | { readonly phase: 'sending'; readonly progress: number }
   | { readonly phase: 'sent' }
   | { readonly phase: 'error'; readonly code: RelayErrorCode }
 
@@ -30,6 +30,8 @@ function toPhase(event: RelayEvent): RelayPhase {
       return { phase: 'qr', svg: event.svg }
     case 'code':
       return { phase: 'code', code: event.code }
+    case 'sending':
+      return { phase: 'sending', progress: event.progress ?? 0 }
     default:
       return { phase: event.state }
   }
