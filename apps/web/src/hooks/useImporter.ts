@@ -2,7 +2,7 @@ import { FigsError, toFigsError } from '@figseb/core'
 import { decodeAudio, inspectFile, loadAudio, loadVisual } from '@figseb/media'
 import { useCallback, useRef, useState, type Dispatch } from 'react'
 import type { ProjectAction, SoundOrigin, Visual } from '../app/state'
-import { isAbort, messageFor } from '../lib/messages'
+import { isAbort, messageFor, reportError } from '../lib/messages'
 
 export type ImportTarget = 'auto' | 'visual' | 'sound'
 export type Busy = 'visual' | 'sound' | null
@@ -31,7 +31,10 @@ export function useImporter(
         const audio = file ? await loadAudio(file) : await decodeAudio(blob)
         if (id === token.current) dispatch({ type: 'sound', sound: { audio, name, origin } })
       } catch (error) {
-        if (id === token.current && !isAbort(error)) notify(messageFor(error))
+        if (id === token.current && !isAbort(error)) {
+          reportError(`sound import failed: ${name}`, error)
+          notify(messageFor(error))
+        }
       } finally {
         if (id === token.current) setBusy(null)
       }
@@ -61,6 +64,7 @@ export function useImporter(
           await importSound(file, file.name, 'file')
           return
         }
+        reportError(`visual import failed: ${file.name}`, error)
         notify(messageFor(error))
       }
     },
@@ -78,6 +82,7 @@ export function useImporter(
         if (inspected.media.category === 'audio') return importSound(file, file.name, 'file')
         return importVisual(file, !hasSound)
       } catch (error) {
+        reportError(`file rejected: ${file.name}`, error)
         notify(messageFor(error))
       }
     },

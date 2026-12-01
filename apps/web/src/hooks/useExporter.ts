@@ -1,7 +1,7 @@
 import { exportSticker, type ExportResult } from '@figseb/media'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { timelineOf, type ProjectState } from '../app/state'
-import { isAbort, messageFor } from '../lib/messages'
+import { isAbort, messageFor, reportError } from '../lib/messages'
 
 export type ExportStatus = 'idle' | 'running' | 'done'
 
@@ -66,6 +66,7 @@ export function useExporter(notify: (text: string) => void): Exporter {
         setStatus('done')
       } catch (error) {
         if (abort.signal.aborted || isAbort(error)) return
+        reportError(`export failed: ${state.format}`, error)
         notify(messageFor(error))
         setStatus('idle')
       } finally {
