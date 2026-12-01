@@ -56,13 +56,14 @@ export function WhatsAppPreview({
       canvas.width = side
       canvas.height = side
     }
+    const image = frames.at(now)
+    if (!image) return
     ctx.clearRect(0, 0, canvas.width, canvas.height)
     if (matte) {
       ctx.fillStyle = matte
       ctx.fillRect(0, 0, canvas.width, canvas.height)
     }
-    const image = frames.at(now)
-    if (image) paintSource(ctx, canvas.width, image, frames.visual.source, cropRef.current)
+    paintSource(ctx, canvas.width, image, frames.visual.source, cropRef.current)
   }, !paused)
 
   const toggle = () => {
