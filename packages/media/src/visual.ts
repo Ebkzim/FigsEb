@@ -29,8 +29,23 @@ export interface VisualSource {
   readonly hasAudio: boolean
   frameAt(timeMs: number): CanvasImageSource | null
   poster(): CanvasImageSource | null
+  thumbnails(timesMs: readonly number[], height: number): Promise<ImageBitmap[]>
   frames(timesMs: readonly number[]): AsyncGenerator<CanvasImageSource>
   dispose(): void
+}
+
+async function scaledBitmap(
+  source: CanvasImageSource,
+  width: number,
+  height: number,
+  target: number,
+): Promise<ImageBitmap> {
+  const scale = target / Math.max(1, height)
+  return createImageBitmap(source as ImageBitmapSource, {
+    resizeWidth: Math.max(1, Math.round(width * scale)),
+    resizeHeight: Math.max(1, Math.round(target)),
+    resizeQuality: 'medium',
+  })
 }
 
 class StillSource implements VisualSource {
@@ -60,6 +75,12 @@ class StillSource implements VisualSource {
 
   async *frames(timesMs: readonly number[]): AsyncGenerator<CanvasImageSource> {
     for (let i = 0; i < timesMs.length && !this.#disposed; i++) yield this.#bitmap
+  }
+
+  async thumbnails(timesMs: readonly number[], height: number): Promise<ImageBitmap[]> {
+    if (this.#disposed) return []
+    const thumb = await scaledBitmap(this.#bitmap, this.width, this.height, height)
+    return timesMs.map(() => thumb)
   }
 
   dispose(): void {
@@ -104,6 +125,15 @@ class AnimationSource implements VisualSource {
       const frame = this.frameAt(time)
       if (frame) yield frame
     }
+  }
+
+  async thumbnails(timesMs: readonly number[], height: number): Promise<ImageBitmap[]> {
+    const out: ImageBitmap[] = []
+    for (const time of timesMs) {
+      const frame = this.frameAt(time)
+      if (frame) out.push(await scaledBitmap(frame, this.width, this.height, height))
+    }
+    return out
   }
 
   dispose(): void {
@@ -196,6 +226,24 @@ class VideoSource implements VisualSource {
     } catch {
       this.#stream = null
     }
+  }
+
+  async thumbnails(timesMs: readonly number[], height: number): Promise<ImageBitmap[]> {
+    if (this.#disposed) return []
+    const width = Math.max(1, Math.round((this.width / Math.max(1, this.height)) * height))
+    const sink = new CanvasSink(this.#track, {
+      width,
+      height: Math.round(height),
+      fit: 'cover',
+      decoderOptions: this.#decoder,
+    })
+    const out: ImageBitmap[] = []
+    const stamps = timesMs.map((t) => this.#startSec + t / 1000)
+    for await (const wrapped of sink.canvasesAtTimestamps(stamps)) {
+      if (this.#disposed) break
+      if (wrapped) out.push(await createImageBitmap(wrapped.canvas))
+    }
+    return out
   }
 
   async *frames(timesMs: readonly number[]): AsyncGenerator<CanvasImageSource> {
