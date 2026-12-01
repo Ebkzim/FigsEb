@@ -17,8 +17,19 @@ export function useImporter(
   dispatch: Dispatch<ProjectAction>,
   notify: (text: string) => void,
 ): Importer {
-  const [busy, setBusy] = useState<Busy>(null)
-  const token = useRef(0)
+  const [visualBusy, setVisualBusy] = useState(false)
+  const [soundLoads, setSoundLoads] = useState(0)
+  const visualToken = useRef(0)
+  const soundToken = useRef(0)
+  const busy: Busy = visualBusy ? 'visual' : soundLoads > 0 ? 'sound' : null
+  const track = useCallback(async <T>(work: () => Promise<T>): Promise<T> => {
+    setSoundLoads((n) => n + 1)
+    try {
+      return await work()
+    } finally {
+      setSoundLoads((n) => n - 1)
+    }
+  }, [])
 
   const fail = useCallback(
     (context: string, error: unknown) => {
@@ -31,55 +42,53 @@ export function useImporter(
 
   const importSound = useCallback(
     async (blob: Blob, name: string, origin: SoundOrigin) => {
-      const id = ++token.current
-      setBusy('sound')
-      try {
-        const file = origin === 'mic' ? null : await inspectFile(blob, name)
-        if (file?.media.category === 'image') throw new FigsError('unsupported-format')
-        const audio = file ? await loadAudio(file) : await decodeAudio(blob)
-        if (id === token.current) dispatch({ type: 'sound', sound: { audio, name, origin } })
-      } catch (error) {
-        if (id === token.current) fail(`sound import failed: ${name}`, error)
-      } finally {
-        if (id === token.current) setBusy(null)
-      }
+      const id = ++soundToken.current
+      await track(async () => {
+        try {
+          const file = origin === 'mic' ? null : await inspectFile(blob, name)
+          if (file?.media.category === 'image') throw new FigsError('unsupported-format')
+          const audio = file ? await loadAudio(file) : await decodeAudio(blob)
+          if (id === soundToken.current) dispatch({ type: 'sound', sound: { audio, name, origin } })
+        } catch (error) {
+          if (id === soundToken.current) fail(`sound import failed: ${name}`, error)
+        }
+      })
     },
-    [dispatch, fail],
+    [dispatch, fail, track],
   )
 
   const loadVisualAudio = useCallback(
     async (id: number, inspected: Inspected) => {
-      setBusy('sound')
-      try {
-        const audio = await loadAudio(inspected)
-        if (id === token.current) dispatch({ type: 'visual-audio', audio })
-      } catch (error) {
-        if (id === token.current) fail(`video audio failed: ${inspected.name}`, error)
-      } finally {
-        if (id === token.current) setBusy(null)
-      }
+      await track(async () => {
+        try {
+          const audio = await loadAudio(inspected)
+          if (id === visualToken.current) dispatch({ type: 'visual-audio', audio })
+        } catch (error) {
+          if (id === visualToken.current) fail(`video audio failed: ${inspected.name}`, error)
+        }
+      })
     },
-    [dispatch, fail],
+    [dispatch, fail, track],
   )
 
   const importVisual = useCallback(
     async (file: File) => {
-      const id = ++token.current
-      setBusy('visual')
+      const id = ++visualToken.current
+      setVisualBusy(true)
       try {
         const inspected = await inspectFile(file, file.name)
         const source = await loadVisual(inspected)
-        if (id !== token.current) {
+        if (id !== visualToken.current) {
           source.dispose()
           return
         }
         const visual: Visual = { source, blob: file, name: file.name }
         dispatch({ type: 'visual', visual })
-        setBusy(null)
+        setVisualBusy(false)
         if (source.hasAudio) await loadVisualAudio(id, inspected)
       } catch (error) {
-        if (id !== token.current) return
-        setBusy(null)
+        if (id !== visualToken.current) return
+        setVisualBusy(false)
         if (toFigsError(error, 'decode-failed').code === 'no-video-track') {
           await importSound(file, file.name, 'file')
           return
