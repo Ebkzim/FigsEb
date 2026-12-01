@@ -1,5 +1,5 @@
 export type ImageFormat = 'png' | 'jpeg' | 'webp' | 'gif'
-export type VideoFormat = 'mp4' | 'mov' | 'webm'
+export type VideoFormat = 'mp4' | 'mov' | 'webm' | 'mkv' | 'ts'
 export type AudioFormat = 'mp3' | 'wav' | 'ogg' | 'm4a' | 'aac' | 'flac'
 
 export type MediaCategory = 'image' | 'video' | 'audio'

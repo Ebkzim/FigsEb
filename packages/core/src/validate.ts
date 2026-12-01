@@ -31,9 +31,9 @@ export function assertDimensions(size: Size): void {
   if (width * height > LIMITS.imageMaxPixels) throw new FigsError('dimensions-exceeded')
 }
 
-export function assertDuration(durationMs: number): void {
+export function assertDuration(durationMs: number, maxMs: number = LIMITS.mediaMaxMs): void {
   if (!Number.isFinite(durationMs) || durationMs <= 0) throw new FigsError('decode-failed')
-  if (durationMs > LIMITS.mediaMaxMs) throw new FigsError('duration-exceeded')
+  if (durationMs > maxMs) throw new FigsError('duration-exceeded')
 }
 
 const HEX_COLOR = /^#[0-9a-f]{6}$/i
