@@ -13,7 +13,7 @@
 .chat {
   --chat: #efeae2;
   --pill: rgb(0 0 0 / 28%);
-  padding: var(--space-5) var(--space-4);
+  padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-sm);
   background: var(--chat);
   transition: background-color var(--base) var(--ease);
@@ -33,7 +33,7 @@
 
 .sticker {
   position: relative;
-  width: 168px;
+  width: 128px;
   aspect-ratio: 1;
 }
 

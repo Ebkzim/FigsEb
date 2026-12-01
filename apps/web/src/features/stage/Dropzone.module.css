@@ -4,7 +4,7 @@
   align-items: center;
   justify-content: center;
   gap: var(--space-3);
-  width: min(440px, 100%);
+  width: min(440px, 100%, calc(100dvh - 160px));
   aspect-ratio: 1;
   border-radius: var(--radius-sm);
   background: var(--surface);
