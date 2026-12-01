@@ -31,6 +31,7 @@ class StillSource implements VisualSource {
   readonly height: number
   readonly hasAlpha: boolean
   readonly #bitmap: ImageBitmap
+  #disposed = false
 
   constructor(bitmap: ImageBitmap) {
     this.#bitmap = bitmap
@@ -39,15 +40,16 @@ class StillSource implements VisualSource {
     this.hasAlpha = hasTransparency(bitmap, bitmap.width, bitmap.height)
   }
 
-  frameAt(): CanvasImageSource {
-    return this.#bitmap
+  frameAt(): CanvasImageSource | null {
+    return this.#disposed ? null : this.#bitmap
   }
 
   async *frames(timesMs: readonly number[]): AsyncGenerator<CanvasImageSource> {
-    for (let i = 0; i < timesMs.length; i++) yield this.#bitmap
+    for (let i = 0; i < timesMs.length && !this.#disposed; i++) yield this.#bitmap
   }
 
   dispose(): void {
+    this.#disposed = true
     this.#bitmap.close()
   }
 }
@@ -61,6 +63,7 @@ class AnimationSource implements VisualSource {
   readonly hasAlpha: boolean
   readonly #frames: ImageBitmap[]
   readonly #offsets: number[]
+  #disposed = false
 
   constructor(frames: ImageBitmap[], offsets: number[], durationMs: number) {
     const first = frames[0]
@@ -74,6 +77,7 @@ class AnimationSource implements VisualSource {
   }
 
   frameAt(timeMs: number): CanvasImageSource | null {
+    if (this.#disposed) return null
     return this.#frames[frameIndexAt(this.#offsets, this.durationMs, timeMs)] ?? null
   }
 
@@ -85,6 +89,7 @@ class AnimationSource implements VisualSource {
   }
 
   dispose(): void {
+    this.#disposed = true
     for (const frame of this.#frames) frame.close()
   }
 }
