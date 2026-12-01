@@ -1,68 +1,82 @@
-import { WINDOW_LENGTHS, type TimeWindow, type WindowBounds, type WindowLength } from '@figseb/core'
-import type { Recording } from '@figseb/media'
-import { canRecord } from '@figseb/media'
+import {
+  availableModes,
+  WINDOW_LENGTHS,
+  type AudioMode,
+  type Composition,
+  type TimeWindow,
+  type WindowLength,
+} from '@figseb/core'
+import { canRecord, type Recording } from '@figseb/media'
 import { AnimatePresence, motion } from 'motion/react'
 import { useState } from 'react'
 import type { Sound } from '../../app/state'
 import type { Busy } from '../../hooks/useImporter'
 import type { PreviewClock } from '../../lib/clock'
 import { Button } from '../../ui/Button'
-import { Icon } from '../../ui/Icon'
 import { rise } from '../../ui/motion'
 import { Segmented } from '../../ui/Segmented'
+import { RangeEditor } from '../timeline/RangeEditor'
+import { WaveLane } from '../timeline/WaveLane'
 import { Recorder } from './Recorder'
-import { Waveform } from './Waveform'
 import styles from './SoundPanel.module.css'
 
+const MODE_LABELS: Record<AudioMode, string> = {
+  original: 'do vídeo',
+  replaced: 'outro',
+  none: 'sem som',
+}
+
+const LENGTHS = WINDOW_LENGTHS.map((value) => ({ value, label: `${value / 1000} s` }))
+
 interface SoundPanelProps {
+  readonly composition: Composition
+  readonly mode: AudioMode
+  readonly visualHasAudio: boolean
   readonly sound: Sound | null
   readonly busy: Busy
-  readonly window: TimeWindow
-  readonly bounds: WindowBounds
   readonly length: WindowLength
-  readonly playing: boolean
   readonly clock: PreviewClock
-  readonly videoHasAudio: boolean
+  readonly onMode: (mode: AudioMode) => void
   readonly onPickFile: () => void
-  readonly onUseVideo: () => void
   readonly onRecorded: (recording: Recording) => void
   readonly onRemove: () => void
   readonly onWindow: (window: TimeWindow) => void
   readonly onLength: (length: WindowLength) => void
-  readonly onTogglePlay: () => void
   readonly onError: (text: string) => void
 }
 
-const LENGTH_OPTIONS = WINDOW_LENGTHS.map((value) => ({ value, label: `${value / 1000} s` }))
-
 export function SoundPanel(props: SoundPanelProps) {
-  const { sound, busy, playing } = props
+  const { composition, mode, sound, busy } = props
   const [recording, setRecording] = useState(false)
+  const modes = availableModes(composition.visualKind, props.visualHasAudio).map((value) => ({
+    value,
+    label: MODE_LABELS[value],
+  }))
+  const selected = modes.some((option) => option.value === mode) ? mode : 'none'
+  const isVideo = composition.visualKind === 'video'
+  const soundWindow = composition.sound
+  const sources = (
+    <div className={styles.sources}>
+      <Button icon="upload" disabled={busy !== null} onClick={props.onPickFile}>
+        {sound ? 'trocar' : 'arquivo'}
+      </Button>
+      {canRecord() && (
+        <Button icon="mic" disabled={busy !== null} onClick={() => setRecording(true)}>
+          gravar
+        </Button>
+      )}
+    </div>
+  )
 
   return (
     <section className={styles.panel} aria-label="som">
       <header className={styles.header}>
         <h2 className={styles.title}>som</h2>
-        <AnimatePresence>
-          {sound && (
-            <motion.span
-              className={styles.name}
-              initial={{ opacity: 0, x: -4 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0 }}
-              title={sound.name}
-            >
-              {sound.name}
-            </motion.span>
-          )}
-        </AnimatePresence>
-        {sound && (
-          <Button variant="icon" icon="close" aria-label="remover som" onClick={props.onRemove} />
-        )}
       </header>
+      <Segmented label="origem do som" value={selected} options={modes} onChange={props.onMode} />
 
       <AnimatePresence mode="wait" initial={false}>
-        {recording ? (
+        {selected === 'replaced' && recording ? (
           <Recorder
             key="recorder"
             onDone={(result) => {
@@ -72,7 +86,7 @@ export function SoundPanel(props: SoundPanelProps) {
             onCancel={() => setRecording(false)}
             onError={props.onError}
           />
-        ) : sound ? (
+        ) : selected === 'replaced' && sound && soundWindow && composition.soundBounds ? (
           <motion.div
             key="editor"
             className={styles.editor}
@@ -81,67 +95,74 @@ export function SoundPanel(props: SoundPanelProps) {
             animate="show"
             exit="exit"
           >
-            <Waveform
-              audio={sound.audio}
-              window={props.window}
-              bounds={props.bounds}
-              clock={props.clock}
+            <div className={styles.file}>
+              <span className={styles.name} title={sound.name}>
+                {sound.name}
+              </span>
+              <Button
+                variant="icon"
+                icon="close"
+                aria-label="remover som"
+                onClick={props.onRemove}
+              />
+            </div>
+            <RangeEditor
+              label="trecho do som"
+              totalMs={sound.audio.durationMs}
+              window={soundWindow}
+              bounds={composition.soundBounds}
+              resizable={!isVideo}
               onChange={props.onWindow}
+              playhead={() => {
+                if (!props.clock.sounding) return null
+                const at = props.clock.elapsedMs()
+                return at <= soundWindow.durationMs ? soundWindow.startMs + at : null
+              }}
+              lanes={(span) => (
+                <WaveLane audio={sound.audio} span={span} window={soundWindow} height={56} />
+              )}
             />
-            <div className={styles.controls}>
-              <motion.button
-                type="button"
-                className={styles.play}
-                aria-label={playing ? 'pausar' : 'ouvir'}
-                whileHover={{ scale: 1.06 }}
-                whileTap={{ scale: 0.9 }}
-                onClick={props.onTogglePlay}
-              >
-                <AnimatePresence mode="wait" initial={false}>
-                  <motion.span
-                    key={playing ? 'pause' : 'play'}
-                    initial={{ opacity: 0, scale: 0.6, rotate: -30 }}
-                    animate={{ opacity: 1, scale: 1, rotate: 0 }}
-                    exit={{ opacity: 0, scale: 0.6, rotate: 30 }}
-                    transition={{ duration: 0.16 }}
-                  >
-                    <Icon name={playing ? 'pause' : 'play'} size={16} />
-                  </motion.span>
-                </AnimatePresence>
-              </motion.button>
-              <div className={styles.length}>
-                <Segmented
-                  label="duração máxima"
-                  value={props.length}
-                  options={LENGTH_OPTIONS}
-                  onChange={props.onLength}
-                />
-              </div>
+            <div className={styles.row}>
+              {sources}
+              {!isVideo && (
+                <div className={styles.length}>
+                  <Segmented
+                    label="duração máxima"
+                    value={props.length}
+                    options={LENGTHS}
+                    onChange={props.onLength}
+                  />
+                </div>
+              )}
             </div>
           </motion.div>
-        ) : (
-          <motion.div
-            key="empty"
-            className={styles.sources}
+        ) : selected === 'replaced' ? (
+          <motion.div key="empty" variants={rise} initial="hidden" animate="show" exit="exit">
+            {sources}
+            <p className={styles.hint}>áudio, vídeo ou gravação</p>
+          </motion.div>
+        ) : selected === 'original' ? (
+          <motion.p
+            key="original"
+            className={styles.hint}
             variants={rise}
             initial="hidden"
             animate="show"
             exit="exit"
           >
-            <Button icon="upload" disabled={busy !== null} onClick={props.onPickFile}>
-              arquivo
-            </Button>
-            {canRecord() && (
-              <Button icon="mic" disabled={busy !== null} onClick={() => setRecording(true)}>
-                gravar
-              </Button>
-            )}
-            {props.videoHasAudio && (
-              <Button icon="film" disabled={busy !== null} onClick={props.onUseVideo}>
-                do vídeo
-              </Button>
-            )}
-          </motion.div>
+            acompanha o trecho do vídeo
+          </motion.p>
+        ) : (
+          <motion.p
+            key="none"
+            className={styles.hint}
+            variants={rise}
+            initial="hidden"
+            animate="show"
+            exit="exit"
+          >
+            {composition.durationMs > 0 ? 'figurinha animada sem som' : 'figurinha estática'}
+          </motion.p>
         )}
       </AnimatePresence>
 
