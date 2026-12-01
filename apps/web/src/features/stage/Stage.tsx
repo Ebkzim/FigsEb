@@ -1,6 +1,6 @@
 import { clampZoom, panCrop, zoomCrop, type Crop } from '@figseb/core'
 import { motion } from 'motion/react'
-import { useEffect, useRef, useState } from 'react'
+import { memo, useEffect, useRef, useState } from 'react'
 import { useAnimationFrame } from '../../hooks/useAnimationFrame'
 import { ease } from '../../ui/motion'
 import { cssVar, paintChecker, paintSource } from './draw'
@@ -15,7 +15,7 @@ interface StageProps {
   readonly onCrop: (crop: Crop) => void
 }
 
-export function Stage({ frames, crop, matte, paused, onCrop }: StageProps) {
+export const Stage = memo(function Stage({ frames, crop, matte, paused, onCrop }: StageProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const frameRef = useRef<HTMLDivElement>(null)
   const cropRef = useRef(crop)
@@ -138,4 +138,4 @@ export function Stage({ frames, crop, matte, paused, onCrop }: StageProps) {
       </motion.span>
     </motion.div>
   )
-}
+})

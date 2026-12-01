@@ -1,5 +1,5 @@
 import type { VisualSource } from '@figseb/media'
-import { useEffect, useRef, useState } from 'react'
+import { memo, useEffect, useRef, useState } from 'react'
 import type { Span } from './span'
 import styles from './Lanes.module.css'
 
@@ -11,7 +11,7 @@ interface FilmLaneProps {
 
 const SETTLE_MS = 120
 
-export function FilmLane({ source, span, height }: FilmLaneProps) {
+export const FilmLane = memo(function FilmLane({ source, span, height }: FilmLaneProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [width, setWidth] = useState(0)
   const [ready, setReady] = useState(false)
@@ -71,4 +71,4 @@ export function FilmLane({ source, span, height }: FilmLaneProps) {
       aria-hidden="true"
     />
   )
-}
+})

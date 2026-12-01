@@ -6,7 +6,14 @@ import {
   type TimeWindow,
   type WindowBounds,
 } from '@figseb/core'
-import { useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
+import {
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type PointerEvent,
+  type ReactNode,
+} from 'react'
 import { useAnimationFrame } from '../../hooks/useAnimationFrame'
 import { resolveSpan, spanLength, type Span } from './span'
 import styles from './RangeEditor.module.css'
@@ -33,7 +40,11 @@ export function RangeEditor(props: RangeEditorProps) {
   const [active, setActive] = useState<Grip | null>(null)
   const [anchor, setAnchor] = useState(0)
   const length = spanLength(totalMs, bounds.maxMs)
-  const span = resolveSpan(totalMs, length, anchor, window)
+  const resolved = resolveSpan(totalMs, length, anchor, window)
+  const span = useMemo<Span>(
+    () => ({ startMs: resolved.startMs, endMs: resolved.endMs }),
+    [resolved.startMs, resolved.endMs],
+  )
   const spanMs = Math.max(1, span.endMs - span.startMs)
   const pct = (ms: number) => ((ms - span.startMs) / spanMs) * 100
   const left = pct(window.startMs)

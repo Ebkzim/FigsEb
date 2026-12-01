@@ -1,7 +1,14 @@
-import { zoomCrop, type Composition, type ExportFormat } from '@figseb/core'
-import type { Capabilities, PcmAudio, Recording } from '@figseb/media'
+import {
+  zoomCrop,
+  type Composition,
+  type Crop,
+  type ExportFormat,
+  type TimeWindow,
+  type WindowLength,
+} from '@figseb/core'
+import type { Capabilities, Recording } from '@figseb/media'
 import { motion } from 'motion/react'
-import type { Dispatch } from 'react'
+import { useCallback, type Dispatch } from 'react'
 import { ExportPanel } from '../features/export/ExportPanel'
 import { Transport } from '../features/preview/Transport'
 import { WhatsAppPreview } from '../features/preview/WhatsAppPreview'
@@ -12,6 +19,7 @@ import { ZoomBar } from '../features/stage/ZoomBar'
 import { ClipTrimmer } from '../features/timeline/ClipTrimmer'
 import type { Exporter } from '../hooks/useExporter'
 import type { Busy } from '../hooks/useImporter'
+import type { LazyClip } from '../lib/clip'
 import type { PreviewClock } from '../lib/clock'
 import { Button } from '../ui/Button'
 import { rise, stagger } from '../ui/motion'
@@ -22,7 +30,7 @@ interface EditorProps {
   readonly state: ProjectState
   readonly visual: Visual
   readonly composition: Composition
-  readonly clip: PcmAudio | null
+  readonly clip: LazyClip | null
   readonly clock: PreviewClock
   readonly capabilities: Capabilities
   readonly formats: readonly ExportFormat[]
@@ -41,6 +49,16 @@ export function Editor(props: EditorProps) {
   const { state, visual, composition, clip, clock, exporter, dispatch } = props
   const exporting = exporter.status === 'running'
   const frames = useFrameSource(visual, composition, clock, exporting)
+  const onCrop = useCallback((crop: Crop) => dispatch({ type: 'crop', crop }), [dispatch])
+  const onClip = useCallback((clip: TimeWindow) => dispatch({ type: 'clip', clip }), [dispatch])
+  const onLength = useCallback(
+    (length: WindowLength) => dispatch({ type: 'length', length }),
+    [dispatch],
+  )
+  const onWindow = useCallback(
+    (window: TimeWindow) => dispatch({ type: 'sound-window', window }),
+    [dispatch],
+  )
   const alpha = visual.source.hasAlpha
   const stageMatte = state.format === 'mp4' && alpha ? state.matte : null
   const visualHasAudio =
@@ -62,7 +80,7 @@ export function Editor(props: EditorProps) {
             crop={state.crop}
             matte={stageMatte}
             paused={exporting}
-            onCrop={(crop) => dispatch({ type: 'crop', crop })}
+            onCrop={onCrop}
           />
           <div className={styles.tools}>
             <ZoomBar
@@ -87,8 +105,8 @@ export function Editor(props: EditorProps) {
           composition={composition}
           length={state.length}
           clock={clock}
-          onClip={(next) => dispatch({ type: 'clip', clip: next })}
-          onLength={(length) => dispatch({ type: 'length', length })}
+          onClip={onClip}
+          onLength={onLength}
         />
       </motion.div>
 
@@ -114,8 +132,8 @@ export function Editor(props: EditorProps) {
             onPickFile={props.onPickSound}
             onRecorded={props.onRecorded}
             onRemove={() => dispatch({ type: 'sound', sound: null })}
-            onWindow={(window) => dispatch({ type: 'sound-window', window })}
-            onLength={(length) => dispatch({ type: 'length', length })}
+            onWindow={onWindow}
+            onLength={onLength}
             onError={props.onError}
           />
         </motion.div>

@@ -11,21 +11,15 @@
 }
 
 .wave {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  padding: 4px 2px;
-}
-
-.bar {
-  flex: 1;
-  height: 100%;
-  border-radius: 1px;
-  background: var(--faint);
+  display: block;
+  width: 100%;
   transform-origin: center;
-  transition: background-color var(--base) var(--ease);
+  animation: grow 420ms var(--ease) both;
 }
 
-.bar[data-inside] {
-  background: var(--text);
+@keyframes grow {
+  from {
+    transform: scaleY(0);
+    opacity: 0;
+  }
 }
