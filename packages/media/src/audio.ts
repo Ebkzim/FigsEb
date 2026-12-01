@@ -2,6 +2,7 @@ import { assertDuration, FigsError, LIMITS, type TimeWindow } from '@figseb/core
 import { ALL_FORMATS, AudioBufferSink, BlobSource, Input } from 'mediabunny'
 
 export const SAMPLE_RATE = 48_000
+const WEB_AUDIO_MAX_BYTES = 256 * 1024 * 1024
 
 export interface PcmAudio {
   readonly samples: Float32Array
@@ -75,7 +76,13 @@ export async function decodeAudio(blob: Blob, options: DecodeOptions = {}): Prom
   const maxMs = options.maxMs ?? LIMITS.mediaMaxMs
   let audio: PcmAudio
   if (options.streaming) {
-    audio = await decodeWithDemuxer(blob, maxMs)
+    try {
+      audio = await decodeWithDemuxer(blob, maxMs)
+    } catch (error) {
+      if (error instanceof FigsError && error.code !== 'decode-failed') throw error
+      if (blob.size > WEB_AUDIO_MAX_BYTES) throw error
+      audio = await decodeWithWebAudio(blob)
+    }
   } else {
     try {
       audio = await decodeWithWebAudio(blob)
