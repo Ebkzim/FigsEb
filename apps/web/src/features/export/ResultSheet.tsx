@@ -1,0 +1,107 @@
+import { baseName, formatBytes, formatSeconds } from '@figseb/core'
+import type { ExportResult } from '@figseb/media'
+import { motion } from 'motion/react'
+import { useEffect, useMemo } from 'react'
+import { useObjectUrl } from '../../hooks/useObjectUrl'
+import { canShareFile, download } from '../../lib/files'
+import { Button } from '../../ui/Button'
+import { soft } from '../../ui/motion'
+import styles from './ResultSheet.module.css'
+
+interface ResultSheetProps {
+  readonly result: ExportResult
+  readonly sourceName: string
+  readonly onClose: () => void
+}
+
+export function ResultSheet({ result, sourceName, onClose }: ResultSheetProps) {
+  const url = useObjectUrl(result.blob)
+  const fileName = `${baseName(sourceName)}.${result.extension}`
+  const file = useMemo(
+    () => new File([result.blob], fileName, { type: result.mimeType }),
+    [fileName, result],
+  )
+  const shareable = canShareFile(file)
+  const meta = [
+    result.format,
+    `${result.side} px`,
+    formatBytes(result.blob.size),
+    result.durationMs ? formatSeconds(result.durationMs) : null,
+  ].filter(Boolean)
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose()
+    }
+    addEventListener('keydown', onKey)
+    return () => removeEventListener('keydown', onKey)
+  }, [onClose])
+
+  const share = async () => {
+    try {
+      await navigator.share({ files: [file] })
+    } catch {
+      return
+    }
+  }
+
+  return (
+    <motion.div
+      className={styles.backdrop}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      onClick={onClose}
+    >
+      <motion.div
+        className={styles.sheet}
+        role="dialog"
+        aria-modal="true"
+        aria-label="figurinha pronta"
+        initial={{ opacity: 0, y: 32, scale: 0.97 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        exit={{ opacity: 0, y: 24, scale: 0.98 }}
+        transition={soft}
+        onClick={(event) => event.stopPropagation()}
+      >
+        <motion.div
+          className={styles.preview}
+          initial={{ opacity: 0, scale: 0.92 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ ...soft, delay: 0.08 }}
+        >
+          {url &&
+            (result.format === 'webp' ? (
+              <img src={url} alt="figurinha" className={styles.media} />
+            ) : (
+              <video src={url} className={styles.media} autoPlay loop playsInline controls />
+            ))}
+        </motion.div>
+        <motion.p
+          className={styles.meta}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.16 }}
+        >
+          {meta.join(' · ')}
+        </motion.p>
+        <div className={styles.actions}>
+          <Button variant="icon" icon="back" aria-label="voltar" onClick={onClose} />
+          {shareable && (
+            <Button icon="share" onClick={() => void share()}>
+              compartilhar
+            </Button>
+          )}
+          <Button
+            variant="primary"
+            icon="download"
+            className={styles.grow}
+            onClick={() => download(result.blob, fileName)}
+          >
+            baixar
+          </Button>
+        </div>
+      </motion.div>
+    </motion.div>
+  )
+}
