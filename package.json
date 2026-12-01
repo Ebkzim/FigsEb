@@ -17,7 +17,10 @@
     "apps/*"
   ],
   "scripts": {
-    "dev": "npm run dev -w @figseb/web",
+    "dev": "node scripts/dev.mjs",
+    "dev:web": "npm run dev -w @figseb/web",
+    "dev:server": "npm run dev -w @figseb/server",
+    "start:server": "npm run start -w @figseb/server",
     "build": "npm run build -w @figseb/web",
     "preview": "npm run preview -w @figseb/web",
     "typecheck": "npm run typecheck --workspaces --if-present",
