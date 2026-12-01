@@ -1,45 +1,21 @@
-import {
-  clampZoom,
-  panCrop,
-  visualTimeAt,
-  zoomCrop,
-  type Crop,
-  type Timeline,
-  type TimeWindow,
-} from '@figseb/core'
+import { clampZoom, panCrop, zoomCrop, type Crop } from '@figseb/core'
 import { motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
-import type { Visual } from '../../app/state'
 import { useAnimationFrame } from '../../hooks/useAnimationFrame'
-import type { PreviewClock } from '../../lib/clock'
 import { ease } from '../../ui/motion'
 import { cssVar, paintChecker, paintSource } from './draw'
-import { syncVideo, useVideoElement, videoFailed } from './useVideoElement'
+import type { FrameSource } from './useFrameSource'
 import styles from './Stage.module.css'
 
 interface StageProps {
-  readonly visual: Visual
+  readonly frames: FrameSource
   readonly crop: Crop
-  readonly timeline: Timeline
-  readonly window: TimeWindow
-  readonly clock: PreviewClock
   readonly matte: string | null
   readonly paused: boolean
   readonly onCrop: (crop: Crop) => void
 }
 
-const DRIFT_MS = 180
-
-export function Stage({
-  visual,
-  crop,
-  timeline,
-  window,
-  clock,
-  matte,
-  paused,
-  onCrop,
-}: StageProps) {
+export function Stage({ frames, crop, matte, paused, onCrop }: StageProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const frameRef = useRef<HTMLDivElement>(null)
   const cropRef = useRef(crop)
@@ -47,18 +23,11 @@ export function Stage({
   const pinch = useRef<{ distance: number; zoom: number } | null>(null)
   const [dragging, setDragging] = useState(false)
   const [touched, setTouched] = useState(false)
-  const { source } = visual
-  const video = useVideoElement(source.kind === 'video' ? visual.blob : null)
-  const videoSince = useRef(0)
+  const { source } = frames.visual
 
   useEffect(() => {
     cropRef.current = crop
   }, [crop])
-
-  useEffect(() => {
-    videoSince.current = performance.now()
-    if (paused) video?.pause()
-  }, [video, paused])
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -91,14 +60,7 @@ export function Stage({
     const canvas = canvasRef.current
     const ctx = canvas?.getContext('2d')
     if (!canvas || !ctx || canvas.width === 0) return
-    const elapsed = clock.elapsedMs(now, window.durationMs)
-    const at = visualTimeAt(elapsed, window.startMs, timeline, source.durationMs)
-    const image =
-      !video || videoFailed(video, videoSince.current, now)
-        ? source.frameAt(at)
-        : syncVideo(video, at, DRIFT_MS)
-          ? video
-          : source.poster()
+    const image = frames.at(now)
     const side = canvas.width
     if (matte) {
       ctx.fillStyle = matte
