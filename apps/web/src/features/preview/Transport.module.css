@@ -1,0 +1,80 @@
+.transport {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: 36px;
+}
+
+.play {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--invert-bg);
+  color: var(--invert-text);
+}
+
+.play:disabled {
+  background: var(--sunken);
+  color: var(--faint);
+}
+
+.play > span {
+  display: grid;
+  place-items: center;
+}
+
+.bar {
+  position: relative;
+  flex: 1;
+  height: 20px;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.bar::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 9px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--line-strong);
+  transition:
+    top var(--fast) var(--ease),
+    height var(--fast) var(--ease);
+}
+
+.fill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 9px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--text);
+  transform-origin: left;
+  transform: scaleX(0);
+  transition:
+    top var(--fast) var(--ease),
+    height var(--fast) var(--ease);
+}
+
+.bar:hover::before,
+.bar:hover .fill {
+  top: 8px;
+  height: 4px;
+}
+
+.time {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.total {
+  color: var(--faint);
+}

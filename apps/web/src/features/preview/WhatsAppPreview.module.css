@@ -1,0 +1,78 @@
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.chat {
+  --chat: #efeae2;
+  --pill: rgb(0 0 0 / 28%);
+  padding: var(--space-5) var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--chat);
+  transition: background-color var(--base) var(--ease);
+}
+
+@media (prefers-color-scheme: dark) {
+  .chat {
+    --chat: #0b141a;
+    --pill: rgb(0 0 0 / 45%);
+  }
+}
+
+.row {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.sticker {
+  position: relative;
+  width: 168px;
+  aspect-ratio: 1;
+}
+
+.canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.badge {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 48%);
+  color: #ffffff;
+  backdrop-filter: blur(6px);
+}
+
+.badge > span {
+  display: grid;
+  place-items: center;
+}
+
+.meta {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 6px;
+  border-radius: 9px;
+  background: var(--pill);
+  color: #ffffff;
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+}

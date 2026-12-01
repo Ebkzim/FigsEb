@@ -1,4 +1,3 @@
-import type { TimeWindow } from '@figseb/core'
 import type { PcmAudio } from '@figseb/media'
 
 export class PreviewPlayer {
@@ -13,30 +12,29 @@ export class PreviewPlayer {
     return this.#node !== null
   }
 
-  async play(audio: PcmAudio, window: TimeWindow): Promise<void> {
+  async play(clip: PcmAudio, offsetMs: number): Promise<void> {
     this.stop()
     this.#context ??= new AudioContext()
     if (this.#context.state === 'suspended') await this.#context.resume()
-    if (this.#source !== audio || !this.#buffer) {
+    if (this.#source !== clip || !this.#buffer) {
       this.#buffer = this.#context.createBuffer(
         1,
-        Math.max(1, audio.samples.length),
-        audio.sampleRate,
+        Math.max(1, clip.samples.length),
+        clip.sampleRate,
       )
-      this.#buffer.copyToChannel(audio.samples as Float32Array<ArrayBuffer>, 0)
-      this.#source = audio
+      this.#buffer.copyToChannel(clip.samples as Float32Array<ArrayBuffer>, 0)
+      this.#source = clip
     }
+    const duration = this.#buffer.duration
+    const offset = duration > 0 ? (offsetMs / 1000) % duration : 0
     const node = this.#context.createBufferSource()
-    const start = window.startMs / 1000
     node.buffer = this.#buffer
     node.loop = true
-    node.loopStart = start
-    node.loopEnd = start + window.durationMs / 1000
     node.connect(this.#context.destination)
-    node.start(0, start)
+    node.start(0, offset)
     this.#node = node
-    this.#durationMs = window.durationMs
-    this.#startedAt = this.#context.currentTime
+    this.#durationMs = duration * 1000
+    this.#startedAt = this.#context.currentTime - offset
   }
 
   elapsedMs(): number {
@@ -45,14 +43,15 @@ export class PreviewPlayer {
   }
 
   stop(): void {
-    if (!this.#node) return
+    const node = this.#node
+    if (!node) return
+    this.#node = null
     try {
-      this.#node.stop()
+      node.stop()
     } catch {
       return
     } finally {
-      this.#node.disconnect()
-      this.#node = null
+      node.disconnect()
     }
   }
 
