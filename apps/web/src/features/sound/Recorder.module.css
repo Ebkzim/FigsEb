@@ -1,0 +1,54 @@
+.root {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: 56px;
+  padding: 0 var(--space-2) 0 var(--space-4);
+  border-radius: var(--radius);
+  background: var(--sunken);
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--faint);
+}
+
+.dot[data-live] {
+  background: var(--text);
+  animation: pulse 1.2s var(--ease) infinite;
+}
+
+.meter {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 28px;
+}
+
+.level {
+  flex: 1;
+  height: 100%;
+  border-radius: 1px;
+  background: var(--text);
+  transform: scaleY(0.08);
+  transition: transform 80ms linear;
+}
+
+.time {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.limit {
+  color: var(--faint);
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.25;
+  }
+}
