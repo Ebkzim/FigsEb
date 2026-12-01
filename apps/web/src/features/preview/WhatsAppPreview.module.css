@@ -16,9 +16,9 @@
   --wa-forward: rgb(0 0 0 / 16%);
   --wa-forward-icon: #ffffff;
   padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-sm);
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
   background: #efeae2 url('../../assets/chat-light.webp') center top / 390px auto repeat;
-  box-shadow: 0 0 0 1px var(--line-strong);
 }
 
 @media (prefers-color-scheme: dark) {
