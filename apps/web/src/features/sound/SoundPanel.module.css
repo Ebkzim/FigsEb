@@ -8,8 +8,7 @@
 .header {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
-  min-height: 36px;
+  min-height: 24px;
 }
 
 .title {
@@ -17,6 +16,19 @@
   font-size: 13px;
   font-weight: 500;
   color: var(--muted);
+}
+
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.file {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 36px;
 }
 
 .name {
@@ -28,46 +40,30 @@
   font-size: 13px;
 }
 
-.editor {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
-
-.controls {
+.row {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
-}
-
-.play {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: var(--invert-bg);
-  color: var(--invert-text);
-}
-
-.play > span {
-  display: grid;
-  place-items: center;
-}
-
-.length {
-  flex: 1;
+  gap: var(--space-2);
 }
 
 .sources {
   display: flex;
-  flex-wrap: wrap;
+  flex: 1;
   gap: var(--space-2);
 }
 
 .sources > * {
   flex: 1;
+}
+
+.length {
+  width: 120px;
+}
+
+.hint {
+  margin: var(--space-2) 0 0;
+  font-size: 12.5px;
+  color: var(--faint);
 }
 
 .loading {
