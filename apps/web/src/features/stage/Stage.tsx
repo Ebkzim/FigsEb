@@ -14,7 +14,7 @@ import { useAnimationFrame } from '../../hooks/useAnimationFrame'
 import type { PreviewClock } from '../../lib/clock'
 import { ease } from '../../ui/motion'
 import { cssVar, paintChecker, paintSource } from './draw'
-import { syncVideo, useVideoElement } from './useVideoElement'
+import { syncVideo, useVideoElement, videoFailed } from './useVideoElement'
 import styles from './Stage.module.css'
 
 interface StageProps {
@@ -24,12 +24,22 @@ interface StageProps {
   readonly window: TimeWindow
   readonly clock: PreviewClock
   readonly matte: string | null
+  readonly paused: boolean
   readonly onCrop: (crop: Crop) => void
 }
 
 const DRIFT_MS = 180
 
-export function Stage({ visual, crop, timeline, window, clock, matte, onCrop }: StageProps) {
+export function Stage({
+  visual,
+  crop,
+  timeline,
+  window,
+  clock,
+  matte,
+  paused,
+  onCrop,
+}: StageProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const frameRef = useRef<HTMLDivElement>(null)
   const cropRef = useRef(crop)
@@ -39,10 +49,16 @@ export function Stage({ visual, crop, timeline, window, clock, matte, onCrop }: 
   const [touched, setTouched] = useState(false)
   const { source } = visual
   const video = useVideoElement(source.kind === 'video' ? visual.blob : null)
+  const videoSince = useRef(0)
 
   useEffect(() => {
     cropRef.current = crop
   }, [crop])
+
+  useEffect(() => {
+    videoSince.current = performance.now()
+    if (paused) video?.pause()
+  }, [video, paused])
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -77,9 +93,12 @@ export function Stage({ visual, crop, timeline, window, clock, matte, onCrop }: 
     if (!canvas || !ctx || canvas.width === 0) return
     const elapsed = clock.elapsedMs(now, window.durationMs)
     const at = visualTimeAt(elapsed, window.startMs, timeline, source.durationMs)
-    let image: CanvasImageSource | null = null
-    if (video && syncVideo(video, at, DRIFT_MS)) image = video
-    image ??= source.frameAt(at)
+    const image =
+      !video || videoFailed(video, videoSince.current, now)
+        ? source.frameAt(at)
+        : syncVideo(video, at, DRIFT_MS)
+          ? video
+          : source.poster()
     const side = canvas.width
     if (matte) {
       ctx.fillStyle = matte
@@ -90,7 +109,7 @@ export function Stage({ visual, crop, timeline, window, clock, matte, onCrop }: 
       ctx.clearRect(0, 0, side, side)
     }
     if (image) paintSource(ctx, side, image, source, cropRef.current)
-  })
+  }, !paused)
 
   const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
     event.currentTarget.setPointerCapture(event.pointerId)

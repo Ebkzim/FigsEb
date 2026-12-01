@@ -47,6 +47,24 @@
   color: var(--muted);
 }
 
+.sound {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: 80%;
+  margin-top: var(--space-3);
+  padding: 6px var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--sunken);
+  font-size: 12.5px;
+}
+
+.soundName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .zone[data-busy] .sub {
   opacity: 0;
 }

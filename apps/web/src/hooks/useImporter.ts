@@ -1,4 +1,4 @@
-import { FigsError } from '@figseb/core'
+import { FigsError, toFigsError } from '@figseb/core'
 import { decodeAudio, inspectFile, loadAudio, loadVisual } from '@figseb/media'
 import { useCallback, useRef, useState, type Dispatch } from 'react'
 import type { ProjectAction, SoundOrigin, Visual } from '../app/state'
@@ -55,10 +55,13 @@ export function useImporter(
         setBusy(null)
         if (autoSound && source.hasAudio) await importSound(file, file.name, 'visual')
       } catch (error) {
-        if (id === token.current) {
-          notify(messageFor(error))
-          setBusy(null)
+        if (id !== token.current) return
+        setBusy(null)
+        if (toFigsError(error, 'decode-failed').code === 'no-video-track') {
+          await importSound(file, file.name, 'file')
+          return
         }
+        notify(messageFor(error))
       }
     },
     [dispatch, importSound, notify],

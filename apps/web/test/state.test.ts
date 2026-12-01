@@ -22,6 +22,7 @@ function visual(
     hasAlpha: false,
     hasAudio,
     frameAt: () => null,
+    poster: () => null,
     frames: async function* () {},
     dispose: () => undefined,
   }
