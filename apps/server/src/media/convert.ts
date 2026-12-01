@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process'
-import { mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises'
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { RelayError } from '../errors.ts'
@@ -201,9 +201,10 @@ export async function convertClip(
     const duration = sound.duration
     for (const step of WEBP_LADDER) {
       await encodeWebp(ffmpeg, input, webp, container, step)
-      if ((await stat(webp)).size <= STICKER_MAX_BYTES) {
+      const sticker = await readFile(webp)
+      if (sticker.length <= STICKER_MAX_BYTES) {
         return {
-          webp: await readFile(webp),
+          webp: sticker,
           ogg: await readFile(ogg),
           seconds: Math.max(1, Math.round(Math.min(duration, CLIP_MAX_SECONDS))),
         }
