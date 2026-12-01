@@ -1,0 +1,84 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 24px;
+}
+
+.title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.hint {
+  font-size: 12px;
+  color: var(--faint);
+}
+
+.matte {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  overflow: hidden;
+}
+
+.label {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.swatches {
+  display: flex;
+  gap: var(--space-2);
+  padding: var(--space-2) 2px;
+}
+
+.swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-sm);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  transition: box-shadow var(--fast) var(--ease);
+}
+
+.swatch[data-active] {
+  box-shadow:
+    inset 0 0 0 1px var(--line-strong),
+    0 0 0 2px var(--bg),
+    0 0 0 3.5px var(--text);
+}
+
+.action {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.generate {
+  flex: 1;
+  height: 48px;
+  overflow: hidden;
+}
+
+.generate:disabled {
+  opacity: 1;
+  background: var(--sunken);
+  color: var(--faint);
+}
+
+.fill {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--invert-text) 16%, transparent);
+  transform-origin: left;
+}
