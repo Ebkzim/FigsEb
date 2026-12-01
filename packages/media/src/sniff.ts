@@ -5,13 +5,31 @@ const PNG = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]
 const JPEG = [0xff, 0xd8, 0xff]
 const EBML = [0x1a, 0x45, 0xdf, 0xa3]
 const AUDIO_BRANDS = new Set(['M4A ', 'M4B ', 'M4P '])
+const QUICKTIME_ATOMS = new Set(['moov', 'mdat', 'wide', 'free', 'skip', 'pnot'])
+const TS_PACKET = 188
+const TS_SYNC = 0x47
 
 function sniffIsoBmff(bytes: Uint8Array): SniffedMedia | null {
-  if (ascii(bytes, 4, 4) !== 'ftyp') return null
+  const atom = ascii(bytes, 4, 4)
+  if (QUICKTIME_ATOMS.has(atom)) return { category: 'video', format: 'mov' }
+  if (atom !== 'ftyp') return null
   const brand = ascii(bytes, 8, 4)
   if (AUDIO_BRANDS.has(brand)) return { category: 'audio', format: 'm4a' }
   if (brand === 'qt  ') return { category: 'video', format: 'mov' }
   return { category: 'video', format: 'mp4' }
+}
+
+function sniffMatroska(bytes: Uint8Array): SniffedMedia {
+  const header = ascii(bytes, 0, Math.min(bytes.length, 64))
+  if (header.includes('matroska')) return { category: 'video', format: 'mkv' }
+  return { category: 'video', format: 'webm' }
+}
+
+function isMpegTs(bytes: Uint8Array): boolean {
+  if (bytes.length <= TS_PACKET) return false
+  const packets = Math.min(3, Math.floor(bytes.length / TS_PACKET))
+  for (let i = 0; i < packets; i++) if (bytes[i * TS_PACKET] !== TS_SYNC) return false
+  return true
 }
 
 function sniffMpegAudio(bytes: Uint8Array): SniffedMedia | null {
@@ -37,7 +55,8 @@ export function sniff(bytes: Uint8Array): SniffedMedia | null {
   }
   if (ascii(bytes, 0, 4) === 'OggS') return { category: 'audio', format: 'ogg' }
   if (ascii(bytes, 0, 4) === 'fLaC') return { category: 'audio', format: 'flac' }
-  if (startsWith(bytes, EBML)) return { category: 'video', format: 'webm' }
+  if (startsWith(bytes, EBML)) return sniffMatroska(bytes)
+  if (isMpegTs(bytes)) return { category: 'video', format: 'ts' }
   return sniffIsoBmff(bytes) ?? sniffMpegAudio(bytes)
 }
 

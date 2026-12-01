@@ -37,6 +37,26 @@ describe('sniff', () => {
     expect(sniff(bytes(pad(4), 'ftypisom'))).toEqual({ category: 'video', format: 'mp4' })
     expect(sniff(bytes(pad(4), 'ftypqt  '))?.format).toBe('mov')
     expect(sniff(bytes([0x1a, 0x45, 0xdf, 0xa3]))?.format).toBe('webm')
+    expect(sniff(bytes([0x1a, 0x45, 0xdf, 0xa3], pad(8), 'B\x82', 'webm'))?.format).toBe('webm')
+    expect(sniff(bytes([0x1a, 0x45, 0xdf, 0xa3], pad(8), 'B\x88', 'matroska'))?.format).toBe('mkv')
+    expect(sniff(bytes(pad(4), 'ftypM4V '))?.format).toBe('mp4')
+    expect(sniff(bytes(pad(4), 'ftyp3gp5'))?.format).toBe('mp4')
+  })
+
+  it('detects quicktime files without ftyp', () => {
+    expect(sniff(bytes(pad(4), 'moov'))).toEqual({ category: 'video', format: 'mov' })
+    expect(sniff(bytes(pad(4), 'wide'))?.format).toBe('mov')
+    expect(sniff(bytes(pad(4), 'mdat'))?.format).toBe('mov')
+  })
+
+  it('detects mpeg-ts by sync bytes', () => {
+    const ts = new Uint8Array(188 * 3)
+    ts[0] = 0x47
+    ts[188] = 0x47
+    ts[376] = 0x47
+    expect(sniff(ts)).toEqual({ category: 'video', format: 'ts' })
+    ts[188] = 0
+    expect(sniff(ts)).toBeNull()
   })
 
   it('rejects unknown or spoofed content', () => {
