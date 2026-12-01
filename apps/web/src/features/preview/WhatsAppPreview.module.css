@@ -11,39 +11,13 @@
 }
 
 .chat {
-  --wa-bg: #f6f3ec;
-  --wa-doodle: #d9d6ce;
   --wa-pill: #ffffff;
   --wa-pill-text: #667781;
   --wa-forward: rgb(0 0 0 / 16%);
   --wa-forward-icon: #ffffff;
-  position: relative;
-  overflow: hidden;
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-sm);
-  background: var(--wa-bg);
-  isolation: isolate;
-  transition: background-color var(--base) var(--ease);
-}
-
-.chat::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: var(--wa-doodle);
-  mask: url('../../assets/doodles.svg') 0 0 / 176px 176px repeat;
-}
-
-@media (prefers-color-scheme: dark) {
-  .chat {
-    --wa-bg: #0b0b0b;
-    --wa-doodle: #1c1c1c;
-    --wa-pill: #4b4a4a;
-    --wa-pill-text: rgb(255 255 255 / 72%);
-    --wa-forward: #5c5c5c;
-    --wa-forward-icon: #e9e9e9;
-  }
+  background: #efeae2 url('../../assets/chat-light.webp') center top / 390px auto repeat;
 }
 
 .row {
