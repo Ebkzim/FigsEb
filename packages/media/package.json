@@ -1,6 +1,6 @@
 {
   "name": "@figseb/media",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "private": true,
   "type": "module",
   "sideEffects": false,
@@ -11,7 +11,7 @@
     "typecheck": "tsc --noEmit -p ."
   },
   "dependencies": {
-    "@figseb/core": "1.1.1",
+    "@figseb/core": "1.2.0",
     "@jsquash/webp": "1.5.0",
     "@mediabunny/aac-encoder": "1.66.5",
     "gifuct-js": "2.1.2",

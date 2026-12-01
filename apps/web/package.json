@@ -1,6 +1,6 @@
 {
   "name": "@figseb/web",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -10,8 +10,8 @@
     "typecheck": "tsc --noEmit -p ."
   },
   "dependencies": {
-    "@figseb/core": "1.1.1",
-    "@figseb/media": "1.1.1",
+    "@figseb/core": "1.2.0",
+    "@figseb/media": "1.2.0",
     "@fontsource-variable/geist": "5.3.0",
     "@fontsource-variable/geist-mono": "5.3.0",
     "motion": "14.14.0",
