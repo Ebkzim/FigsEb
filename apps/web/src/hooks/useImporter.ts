@@ -1,5 +1,5 @@
 import { FigsError, toFigsError } from '@figseb/core'
-import { decodeAudio, inspectFile, loadAudio, loadVisual } from '@figseb/media'
+import { decodeAudio, inspectFile, loadAudio, loadVisual, type Inspected } from '@figseb/media'
 import { useCallback, useRef, useState, type Dispatch } from 'react'
 import type { ProjectAction, SoundOrigin, Visual } from '../app/state'
 import { isAbort, messageFor, reportError } from '../lib/messages'
@@ -15,11 +15,19 @@ export interface Importer {
 
 export function useImporter(
   dispatch: Dispatch<ProjectAction>,
-  hasSound: boolean,
   notify: (text: string) => void,
 ): Importer {
   const [busy, setBusy] = useState<Busy>(null)
   const token = useRef(0)
+
+  const fail = useCallback(
+    (context: string, error: unknown) => {
+      if (isAbort(error)) return
+      reportError(context, error)
+      notify(messageFor(error))
+    },
+    [notify],
+  )
 
   const importSound = useCallback(
     async (blob: Blob, name: string, origin: SoundOrigin) => {
@@ -31,19 +39,31 @@ export function useImporter(
         const audio = file ? await loadAudio(file) : await decodeAudio(blob)
         if (id === token.current) dispatch({ type: 'sound', sound: { audio, name, origin } })
       } catch (error) {
-        if (id === token.current && !isAbort(error)) {
-          reportError(`sound import failed: ${name}`, error)
-          notify(messageFor(error))
-        }
+        if (id === token.current) fail(`sound import failed: ${name}`, error)
       } finally {
         if (id === token.current) setBusy(null)
       }
     },
-    [dispatch, notify],
+    [dispatch, fail],
+  )
+
+  const loadVisualAudio = useCallback(
+    async (id: number, inspected: Inspected) => {
+      setBusy('sound')
+      try {
+        const audio = await loadAudio(inspected)
+        if (id === token.current) dispatch({ type: 'visual-audio', audio })
+      } catch (error) {
+        if (id === token.current) fail(`video audio failed: ${inspected.name}`, error)
+      } finally {
+        if (id === token.current) setBusy(null)
+      }
+    },
+    [dispatch, fail],
   )
 
   const importVisual = useCallback(
-    async (file: File, autoSound: boolean) => {
+    async (file: File) => {
       const id = ++token.current
       setBusy('visual')
       try {
@@ -56,7 +76,7 @@ export function useImporter(
         const visual: Visual = { source, blob: file, name: file.name }
         dispatch({ type: 'visual', visual })
         setBusy(null)
-        if (autoSound && source.hasAudio) await importSound(file, file.name, 'visual')
+        if (source.hasAudio) await loadVisualAudio(id, inspected)
       } catch (error) {
         if (id !== token.current) return
         setBusy(null)
@@ -64,11 +84,10 @@ export function useImporter(
           await importSound(file, file.name, 'file')
           return
         }
-        reportError(`visual import failed: ${file.name}`, error)
-        notify(messageFor(error))
+        fail(`visual import failed: ${file.name}`, error)
       }
     },
-    [dispatch, importSound, notify],
+    [dispatch, fail, importSound, loadVisualAudio],
   )
 
   const importFiles = useCallback(
@@ -76,17 +95,16 @@ export function useImporter(
       const [file] = files
       if (!file) return
       if (target === 'sound') return importSound(file, file.name, 'file')
-      if (target === 'visual') return importVisual(file, !hasSound)
+      if (target === 'visual') return importVisual(file)
       try {
         const inspected = await inspectFile(file, file.name)
         if (inspected.media.category === 'audio') return importSound(file, file.name, 'file')
-        return importVisual(file, !hasSound)
+        return importVisual(file)
       } catch (error) {
-        reportError(`file rejected: ${file.name}`, error)
-        notify(messageFor(error))
+        fail(`file rejected: ${file.name}`, error)
       }
     },
-    [hasSound, importSound, importVisual, notify],
+    [fail, importSound, importVisual],
   )
 
   return { busy, importFiles, importSound }
