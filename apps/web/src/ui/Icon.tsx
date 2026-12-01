@@ -16,6 +16,9 @@ const PATHS = {
   reset: 'M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5',
   upload: 'M12 16V5M7 9.5l5-5 5 5M5 20h14',
   check: 'M5 12.5l4.5 4.5L19 7.5',
+  chat: 'M5 18.5l1.2-3.6A7 7 0 1 1 9 18.1zM9 10h6M9 13h4',
+  qr: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2',
+  phone: 'M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM11 18h2',
 } as const
 
 export type IconName = keyof typeof PATHS

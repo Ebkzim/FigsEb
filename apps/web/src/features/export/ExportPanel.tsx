@@ -37,11 +37,20 @@ interface ExportPanelProps {
 
 export function ExportPanel(props: ExportPanelProps) {
   const running = props.status === 'running'
-  const options = (['mp4', 'webm', 'webp'] as const).map((value) => ({
-    value,
-    label: value,
-    disabled: !props.formats.includes(value) || !props.capabilities[value] || running,
-  }))
+  const options = (['mp4', 'webm', 'webp'] as const).map((value) => {
+    const unsupported = !props.capabilities[value]
+    const needsSound = !props.formats.includes(value)
+    return {
+      value,
+      label: value,
+      disabled: needsSound || unsupported || running,
+      ...(unsupported
+        ? { hint: 'seu navegador não gera esse formato' }
+        : needsSound
+          ? { hint: 'adicione um som para gerar vídeo' }
+          : {}),
+    }
+  })
 
   return (
     <section className={styles.panel} aria-label="exportar">
