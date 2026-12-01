@@ -1,4 +1,4 @@
-import { assertDuration, FigsError, type TimeWindow } from '@figseb/core'
+import { assertDuration, FigsError, LIMITS, type TimeWindow } from '@figseb/core'
 import { ALL_FORMATS, AudioBufferSink, BlobSource, Input } from 'mediabunny'
 
 export const SAMPLE_RATE = 48_000
@@ -37,12 +37,13 @@ async function decodeWithWebAudio(blob: Blob): Promise<PcmAudio> {
   return pcmFromSamples(mixToMono(bufferChannels(buffer)), buffer.sampleRate)
 }
 
-async function decodeWithDemuxer(blob: Blob): Promise<PcmAudio> {
+async function decodeWithDemuxer(blob: Blob, maxMs: number): Promise<PcmAudio> {
   const input = new Input({ formats: ALL_FORMATS, source: new BlobSource(blob) })
   try {
     const track = await input.getPrimaryAudioTrack()
     if (!track) throw new FigsError('no-audio-track')
-    if (!(await track.canDecode())) throw new FigsError('decode-failed')
+    if (!(await track.canDecode())) throw new FigsError('unsupported-codec')
+    assertDuration((await track.computeDuration()) * 1000, maxMs)
     const parts: Float32Array[] = []
     let sampleRate = 0
     let total = 0
@@ -65,15 +66,25 @@ async function decodeWithDemuxer(blob: Blob): Promise<PcmAudio> {
   }
 }
 
-export async function decodeAudio(blob: Blob): Promise<PcmAudio> {
+export interface DecodeOptions {
+  readonly streaming?: boolean
+  readonly maxMs?: number
+}
+
+export async function decodeAudio(blob: Blob, options: DecodeOptions = {}): Promise<PcmAudio> {
+  const maxMs = options.maxMs ?? LIMITS.mediaMaxMs
   let audio: PcmAudio
-  try {
-    audio = await decodeWithWebAudio(blob)
-  } catch {
-    audio = await decodeWithDemuxer(blob)
+  if (options.streaming) {
+    audio = await decodeWithDemuxer(blob, maxMs)
+  } else {
+    try {
+      audio = await decodeWithWebAudio(blob)
+    } catch {
+      audio = await decodeWithDemuxer(blob, maxMs)
+    }
   }
   if (audio.samples.length === 0) throw new FigsError('no-audio-track')
-  assertDuration(audio.durationMs)
+  assertDuration(audio.durationMs, maxMs)
   return audio
 }
 
