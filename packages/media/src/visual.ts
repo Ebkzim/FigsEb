@@ -12,6 +12,7 @@ import {
   BlobSource,
   CanvasSink,
   Input,
+  type CanvasSinkOptions,
   type InputVideoTrack,
   type WrappedCanvas,
 } from 'mediabunny'
@@ -115,6 +116,9 @@ const PREVIEW_REWIND_MS = 60
 const PREVIEW_JUMP_MS = 1500
 
 type CanvasStream = AsyncGenerator<WrappedCanvas, void, unknown>
+type DecoderOptions = NonNullable<CanvasSinkOptions['decoderOptions']>
+
+const DECODER_MODES: readonly DecoderOptions[] = [{}, { hardwareAcceleration: 'prefer-software' }]
 
 class VideoSource implements VisualSource {
   readonly kind = 'video'
@@ -126,6 +130,7 @@ class VideoSource implements VisualSource {
   readonly #input: Input
   readonly #track: InputVideoTrack
   readonly #startSec: number
+  readonly #decoder: DecoderOptions
   readonly #preview: CanvasSink
   #stream: CanvasStream | null = null
   #current: CanvasImageSource | null
@@ -137,14 +142,16 @@ class VideoSource implements VisualSource {
     input: Input,
     track: InputVideoTrack,
     startSec: number,
+    decoder: DecoderOptions,
     durationMs: number,
     hasAudio: boolean,
-    poster: CanvasImageSource | null,
+    poster: CanvasImageSource,
   ) {
     this.#input = input
     this.#track = track
     this.#startSec = startSec
-    this.#preview = new CanvasSink(track, { poolSize: 3 })
+    this.#decoder = decoder
+    this.#preview = new CanvasSink(track, { poolSize: 3, decoderOptions: decoder })
     this.width = track.displayWidth
     this.height = track.displayHeight
     this.durationMs = durationMs
@@ -192,7 +199,7 @@ class VideoSource implements VisualSource {
   }
 
   async *frames(timesMs: readonly number[]): AsyncGenerator<CanvasImageSource> {
-    const sink = new CanvasSink(this.#track, { poolSize: 2 })
+    const sink = new CanvasSink(this.#track, { poolSize: 2, decoderOptions: this.#decoder })
     let last: CanvasImageSource | null = null
     const stamps = timesMs.map((t) => this.#startSec + t / 1000)
     for await (const wrapped of sink.canvasesAtTimestamps(stamps)) {
@@ -236,6 +243,22 @@ async function openGif(blob: Blob): Promise<VisualSource> {
   return new AnimationSource(gif.frames, gif.offsets, gif.durationMs)
 }
 
+async function firstFrame(
+  track: InputVideoTrack,
+  startSec: number,
+): Promise<{ decoder: DecoderOptions; poster: CanvasImageSource }> {
+  let failure: unknown = null
+  for (const decoder of DECODER_MODES) {
+    try {
+      const frame = await new CanvasSink(track, { decoderOptions: decoder }).getCanvas(startSec)
+      if (frame) return { decoder, poster: frame.canvas }
+    } catch (error) {
+      failure = error
+    }
+  }
+  throw new FigsError('decode-failed', 'no decodable video frame', { cause: failure })
+}
+
 async function openVideo(blob: Blob): Promise<VisualSource> {
   const input = new Input({ formats: ALL_FORMATS, source: new BlobSource(blob) })
   try {
@@ -248,8 +271,8 @@ async function openVideo(blob: Blob): Promise<VisualSource> {
     assertDuration(durationMs, LIMITS.videoMaxMs)
     const audioTrack = await input.getPrimaryAudioTrack()
     const hasAudio = audioTrack !== null && (await audioTrack.canDecode())
-    const first = await new CanvasSink(track).getCanvas(startSec)
-    return new VideoSource(input, track, startSec, durationMs, hasAudio, first?.canvas ?? null)
+    const { decoder, poster } = await firstFrame(track, startSec)
+    return new VideoSource(input, track, startSec, decoder, durationMs, hasAudio, poster)
   } catch (error) {
     input.dispose()
     if (error instanceof FigsError) throw error
