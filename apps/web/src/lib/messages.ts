@@ -22,6 +22,16 @@ export function messageFor(error: unknown): string {
   return MESSAGES[toFigsError(error, 'decode-failed').code]
 }
 
+export function reportError(context: string, error: unknown): void {
+  const chain: unknown[] = []
+  let current: unknown = error
+  while (current !== undefined && current !== null && chain.length < 5) {
+    chain.push(current)
+    current = current instanceof Error ? current.cause : undefined
+  }
+  console.error(`[figseb] ${context}`, ...chain)
+}
+
 export function isAbort(error: unknown): boolean {
   return toFigsError(error, 'decode-failed').code === 'aborted'
 }
