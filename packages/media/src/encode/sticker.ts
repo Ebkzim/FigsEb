@@ -5,11 +5,8 @@ import {
   LIMITS,
   outputSide,
   toFigsError,
-  visualTimeAt,
   type Crop,
   type ExportFormat,
-  type TimeWindow,
-  type Timeline,
 } from '@figseb/core'
 import {
   AudioBufferSource,
@@ -20,7 +17,7 @@ import {
   Quality,
   WebMOutputFormat,
 } from 'mediabunny'
-import { sliceAudio, toAudioBuffer, type PcmAudio } from '../audio'
+import { toAudioBuffer, type PcmAudio } from '../audio'
 import { context2d, createCanvas, type AnyCanvas, type Context2D } from '../canvas'
 import type { VisualSource } from '../visual'
 import { ensureAacEncoder } from './capabilities'
@@ -30,8 +27,8 @@ export interface ExportRequest {
   readonly format: ExportFormat
   readonly visual: VisualSource
   readonly crop: Crop
-  readonly timeline: Timeline
-  readonly window: TimeWindow
+  readonly durationMs: number
+  readonly visualAt: (elapsedMs: number) => number
   readonly audio: PcmAudio | null
   readonly matte: string
   readonly stillAtMs?: number
@@ -48,8 +45,6 @@ export interface ExportResult {
   readonly durationMs: number | null
   readonly hasAudio: boolean
 }
-
-const FADE_MS = 12
 
 function throwIfAborted(signal: AbortSignal | undefined): void {
   if (signal?.aborted) throw new FigsError('aborted')
@@ -99,16 +94,16 @@ async function exportWebp(request: ExportRequest): Promise<ExportResult> {
 }
 
 async function exportVideo(request: ExportRequest): Promise<ExportResult> {
-  const { format, visual, timeline, window, signal } = request
-  if (timeline.source === 'none' || window.durationMs <= 0) throw new FigsError('encode-failed')
+  const { format, visual, durationMs, signal } = request
+  if (durationMs <= 0) throw new FigsError('encode-failed')
   const isMp4 = format === 'mp4'
   const matte = isMp4 ? (isHexColor(request.matte) ? request.matte : '#ffffff') : null
   if (isMp4) await ensureAacEncoder()
 
   const side = Math.max(LIMITS.imageMinSide, outputSide(visual, request.crop))
   const fps = visual.kind === 'still' ? 15 : 30
-  const frameCount = Math.max(1, Math.ceil((window.durationMs / 1000) * fps))
-  const durationSec = window.durationMs / 1000
+  const frameCount = Math.max(1, Math.ceil((durationMs / 1000) * fps))
+  const durationSec = durationMs / 1000
   const canvas = createCanvas(side, side)
   const ctx = context2d(canvas)
 
@@ -132,13 +127,12 @@ async function exportVideo(request: ExportRequest): Promise<ExportResult> {
   try {
     await output.start()
     if (audioSource && request.audio) {
-      const clip = sliceAudio(request.audio, window, { fadeMs: FADE_MS })
-      await audioSource.add(toAudioBuffer(clip))
+      await audioSource.add(toAudioBuffer(request.audio))
       audioSource.close()
     }
 
     const times = Array.from({ length: frameCount }, (_, index) =>
-      visualTimeAt((index / fps) * 1000, window.startMs, timeline, visual.durationMs),
+      request.visualAt((index / fps) * 1000),
     )
     let index = 0
     for await (const frame of visual.frames(times)) {
@@ -167,7 +161,7 @@ async function exportVideo(request: ExportRequest): Promise<ExportResult> {
     mimeType,
     extension: format,
     side,
-    durationMs: window.durationMs,
+    durationMs,
     hasAudio: request.audio !== null,
   }
 }
