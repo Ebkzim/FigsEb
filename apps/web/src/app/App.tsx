@@ -138,7 +138,11 @@ export function App() {
           <AnimatePresence mode="wait">
             {!visual ? (
               <motion.div key="empty" className={styles.empty} exit={{ opacity: 0, scale: 0.98 }}>
-                <Dropzone busy={importer.busy === 'visual'} onPick={() => void pickVisual()} />
+                <Dropzone
+                  busy={importer.busy !== null}
+                  soundName={sound?.name ?? null}
+                  onPick={() => void pickVisual()}
+                />
               </motion.div>
             ) : (
               <motion.div
@@ -157,6 +161,7 @@ export function App() {
                     window={window}
                     clock={clock}
                     matte={showMatte ? state.matte : null}
+                    paused={exporter.status === 'running'}
                     onCrop={(crop) => dispatch({ type: 'crop', crop })}
                   />
                   <div className={styles.tools}>

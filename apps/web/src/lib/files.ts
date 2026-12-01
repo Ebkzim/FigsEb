@@ -1,7 +1,7 @@
-export const VISUAL_ACCEPT =
-  'image/png,image/jpeg,image/webp,image/gif,video/mp4,video/quicktime,video/webm'
-export const SOUND_ACCEPT =
-  'audio/*,.mp3,.wav,.ogg,.oga,.opus,.m4a,.aac,.flac,video/mp4,video/quicktime,video/webm'
+const VIDEO_EXTENSIONS = '.mp4,.m4v,.mov,.qt,.webm,.mkv,.3gp,.ts'
+
+export const VISUAL_ACCEPT = `image/png,image/jpeg,image/webp,image/gif,video/*,${VIDEO_EXTENSIONS}`
+export const SOUND_ACCEPT = `audio/*,.mp3,.wav,.ogg,.oga,.opus,.m4a,.aac,.flac,video/*,${VIDEO_EXTENSIONS}`
 
 export function filesFromDataTransfer(data: DataTransfer | null): File[] {
   if (!data) return []

@@ -1,14 +1,15 @@
-import { motion } from 'motion/react'
+import { AnimatePresence, motion } from 'motion/react'
 import { Icon } from '../../ui/Icon'
 import { ease } from '../../ui/motion'
 import styles from './Dropzone.module.css'
 
 interface DropzoneProps {
   readonly busy: boolean
+  readonly soundName: string | null
   readonly onPick: () => void
 }
 
-export function Dropzone({ busy, onPick }: DropzoneProps) {
+export function Dropzone({ busy, soundName, onPick }: DropzoneProps) {
   return (
     <motion.button
       type="button"
@@ -32,6 +33,19 @@ export function Dropzone({ busy, onPick }: DropzoneProps) {
       </motion.span>
       <span className={styles.title}>{busy ? 'abrindo' : 'solte uma imagem, gif ou vídeo'}</span>
       <span className={styles.sub}>ou clique para escolher · ctrl v para colar</span>
+      <AnimatePresence>
+        {soundName && (
+          <motion.span
+            className={styles.sound}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 6 }}
+          >
+            <Icon name="check" size={14} />
+            <span className={styles.soundName}>{soundName}</span>
+          </motion.span>
+        )}
+      </AnimatePresence>
     </motion.button>
   )
 }
