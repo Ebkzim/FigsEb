@@ -18,6 +18,17 @@
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-sm);
   background: #efeae2 url('../../assets/chat-light.webp') center top / 390px auto repeat;
+  box-shadow: 0 0 0 1px var(--line-strong);
+}
+
+@media (prefers-color-scheme: dark) {
+  .chat {
+    --wa-pill: #4b4a4a;
+    --wa-pill-text: rgb(255 255 255 / 72%);
+    --wa-forward: #5c5c5c;
+    --wa-forward-icon: #e9e9e9;
+    background: #0b0b0b url('../../assets/chat-dark.webp') center top / 390px auto repeat;
+  }
 }
 
 .row {
