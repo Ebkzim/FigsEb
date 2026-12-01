@@ -61,6 +61,7 @@ export function Stage({ frames, crop, matte, paused, onCrop }: StageProps) {
     const ctx = canvas?.getContext('2d')
     if (!canvas || !ctx || canvas.width === 0) return
     const image = frames.at(now)
+    if (!image) return
     const side = canvas.width
     if (matte) {
       ctx.fillStyle = matte
@@ -70,7 +71,7 @@ export function Stage({ frames, crop, matte, paused, onCrop }: StageProps) {
     } else {
       ctx.clearRect(0, 0, side, side)
     }
-    if (image) paintSource(ctx, side, image, source, cropRef.current)
+    paintSource(ctx, side, image, source, cropRef.current)
   }, !paused)
 
   const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {

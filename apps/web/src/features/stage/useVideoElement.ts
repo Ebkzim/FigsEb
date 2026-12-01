@@ -25,12 +25,3 @@ export function useVideoElement(blob: Blob | null): HTMLVideoElement | null {
 export function videoFailed(video: HTMLVideoElement, since: number, now: number): boolean {
   return video.error !== null || (video.readyState < 2 && now - since > 1500)
 }
-
-export function syncVideo(video: HTMLVideoElement, atMs: number, driftMs: number): boolean {
-  if (video.error) return false
-  if (video.paused) void video.play().catch(() => undefined)
-  if (Math.abs(video.currentTime * 1000 - atMs) > driftMs && !video.seeking) {
-    video.currentTime = atMs / 1000
-  }
-  return video.readyState >= 2
-}
