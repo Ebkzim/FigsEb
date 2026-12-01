@@ -10,7 +10,7 @@ export type JobEvent =
   | { readonly state: 'linking' }
   | { readonly state: 'qr'; readonly svg: string }
   | { readonly state: 'code'; readonly code: string }
-  | { readonly state: 'sending' }
+  | { readonly state: 'sending'; readonly progress: number }
   | { readonly state: 'sent' }
   | { readonly state: 'error'; readonly code: RelayErrorCode }
 
@@ -19,7 +19,12 @@ export interface JobDeps {
   readonly deliver: (
     media: Promise<StickerMedia>,
     method: LinkMethod,
-    events: { onQr: (qr: string) => void; onCode: (code: string) => void; onLinked: () => void },
+    events: {
+      onQr: (qr: string) => void
+      onCode: (code: string) => void
+      onLinked: () => void
+      onProgress: (ratio: number) => void
+    },
     signal: AbortSignal,
   ) => Promise<void>
   readonly renderQr: (qr: string) => Promise<string>
@@ -84,7 +89,9 @@ export class Job extends EventEmitter<{ event: [JobEvent] }> {
             })
           },
           onCode: (code) => this.#emit({ state: 'code', code }),
-          onLinked: () => this.#emit({ state: 'sending' }),
+          onLinked: () => this.#emit({ state: 'sending', progress: 0 }),
+          onProgress: (ratio) =>
+            this.#emit({ state: 'sending', progress: Math.min(1, Math.max(0, ratio)) }),
         },
         controller.signal,
       )

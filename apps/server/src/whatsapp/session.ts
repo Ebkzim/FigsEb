@@ -20,7 +20,18 @@ export interface LinkEvents {
   readonly onQr: (qr: string) => void
   readonly onCode: (code: string) => void
   readonly onLinked: () => void
+  readonly onProgress: (ratio: number) => void
 }
+
+export const SEND_PROGRESS = {
+  linked: 0.05,
+  media: 0.2,
+  sticker: 0.55,
+  audio: 0.75,
+  relayed: 0.9,
+} as const
+
+const ACK_TICKS = 4
 
 const silent = pino({ level: 'silent' })
 const ACK_WAIT_MS = 3000
@@ -68,18 +79,27 @@ function uploaded(
 
 type Long = { toNumber(): number }
 
-async function sendToSelf(sock: WASocket, media: StickerMedia): Promise<void> {
+async function sendToSelf(
+  sock: WASocket,
+  pending: Promise<StickerMedia>,
+  progress: (ratio: number) => void,
+): Promise<void> {
   const self = jidNormalizedUser(sock.user?.id)
   if (!self) throw new RelayError('send-failed')
+  progress(SEND_PROGRESS.linked)
+  const media = await pending
+  progress(SEND_PROGRESS.media)
   const upload = sock.waUploadToServer
   const { stickerMessage } = await prepareWAMessageMedia(
     { sticker: media.webp },
     { upload, logger: silent },
   )
+  progress(SEND_PROGRESS.sticker)
   const { audioMessage } = await prepareWAMessageMedia(
     { audio: media.ogg, mimetype: 'audio/ogg; codecs=opus' },
     { upload, logger: silent },
   )
+  progress(SEND_PROGRESS.audio)
   const bytes = encodeSoundSticker({
     sticker: uploaded(stickerMessage),
     audio: { ...uploaded(audioMessage), seconds: media.seconds },
@@ -89,7 +109,11 @@ async function sendToSelf(sock: WASocket, media: StickerMedia): Promise<void> {
   await sock.relayMessage(self, rawMessage(bytes, { stickerMessage: {} }), {
     messageId: generateMessageIDV2(sock.user?.id),
   })
-  await new Promise((resolve) => setTimeout(resolve, ACK_WAIT_MS))
+  progress(SEND_PROGRESS.relayed)
+  for (let tick = 1; tick <= ACK_TICKS; tick++) {
+    await new Promise((resolve) => setTimeout(resolve, ACK_WAIT_MS / ACK_TICKS))
+    progress(SEND_PROGRESS.relayed + ((0.99 - SEND_PROGRESS.relayed) * tick) / ACK_TICKS)
+  }
 }
 
 export function deliverToSelf(
@@ -157,7 +181,7 @@ export function deliverToSelf(
         if (update.connection === 'open') {
           events.onLinked()
           try {
-            await sendToSelf(socket, await media)
+            await sendToSelf(socket, media, events.onProgress)
             void finish()
           } catch (error) {
             void finish(

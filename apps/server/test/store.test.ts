@@ -61,6 +61,27 @@ describe('JobStore', () => {
     store.dispose()
   })
 
+  it('streams clamped send progress', async () => {
+    const progressing = {
+      ...deps(),
+      deliver: vi.fn(async (_media, _method, events) => {
+        events.onLinked()
+        events.onProgress(0.5)
+        events.onProgress(2)
+      }),
+    }
+    const store = new JobStore(limits, progressing)
+    const job = store.create('a', Buffer.from('x'))
+    const progress: number[] = []
+    job.on('event', (e) => {
+      if (e.state === 'sending') progress.push(e.progress)
+    })
+    await job.link({ kind: 'qr' })
+    expect(progress).toEqual([0, 0.5, 1])
+    expect(job.last).toEqual({ state: 'sent' })
+    store.dispose()
+  })
+
   it('reports conversion failures', async () => {
     const failing = { ...deps(), convert: vi.fn(async () => Promise.reject(new Error('x'))) }
     const store = new JobStore(limits, failing)
