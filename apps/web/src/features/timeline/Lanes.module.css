@@ -1,0 +1,31 @@
+.film {
+  display: block;
+  width: 100%;
+  background: var(--sunken);
+  opacity: 0.25;
+  transition: opacity var(--base) var(--ease);
+}
+
+.film[data-ready] {
+  opacity: 1;
+}
+
+.wave {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 2px;
+}
+
+.bar {
+  flex: 1;
+  height: 100%;
+  border-radius: 1px;
+  background: var(--faint);
+  transform-origin: center;
+  transition: background-color var(--base) var(--ease);
+}
+
+.bar[data-inside] {
+  background: var(--text);
+}
