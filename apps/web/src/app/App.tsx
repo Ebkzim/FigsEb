@@ -1,5 +1,4 @@
 import { exportableFormats, visualTimeAt } from '@figseb/core'
-import { sliceAudio } from '@figseb/media'
 import { AnimatePresence, motion, MotionConfig } from 'motion/react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ResultSheet } from '../features/export/ResultSheet'
@@ -11,6 +10,7 @@ import { useFileDrop } from '../hooks/useFileDrop'
 import { useImporter } from '../hooks/useImporter'
 import { useProject } from '../hooks/useProject'
 import { useToasts } from '../hooks/useToasts'
+import { lazyClip } from '../lib/clip'
 import { PreviewClock } from '../lib/clock'
 import { pickFiles, SOUND_ACCEPT, VISUAL_ACCEPT } from '../lib/files'
 import { Button } from '../ui/Button'
@@ -20,7 +20,7 @@ import { Editor } from './Editor'
 import { audioFor, compositionOf } from './state'
 import styles from './App.module.css'
 
-const FADE_MS = 12
+const RESYNC_DELAY_MS = 120
 
 export function App() {
   const [state, dispatch] = useProject()
@@ -39,11 +39,7 @@ export function App() {
   const clip = useMemo(
     () =>
       source && composition.durationMs > 0
-        ? sliceAudio(
-            source,
-            { startMs: clipStart, durationMs: composition.durationMs },
-            { fadeMs: FADE_MS },
-          )
+        ? lazyClip(source, { startMs: clipStart, durationMs: composition.durationMs })
         : null,
     [source, clipStart, composition.durationMs],
   )
@@ -56,8 +52,12 @@ export function App() {
 
   useEffect(() => {
     if (!clock.sounding) return
-    if (clip) void clock.unmute(clip)
-    else clock.mute()
+    if (!clip) {
+      clock.mute()
+      return
+    }
+    const timer = setTimeout(() => void clock.unmute(clip.get()), RESYNC_DELAY_MS)
+    return () => clearTimeout(timer)
   }, [clock, clip])
 
   useEffect(() => {
@@ -68,7 +68,7 @@ export function App() {
 
   const toggleSound = useCallback(() => {
     if (clock.sounding) clock.mute()
-    else if (clip) void clock.unmute(clip)
+    else if (clip) void clock.unmute(clip.get())
   }, [clock, clip])
 
   useEffect(() => {
@@ -109,7 +109,7 @@ export function App() {
       crop: state.crop,
       durationMs: composition.durationMs,
       visualAt: (elapsed) => visualTimeAt(composition, elapsed),
-      audio: state.format === 'webp' ? null : clip,
+      audio: state.format === 'webp' || !clip ? null : clip.get(),
       matte: state.matte,
       stillAtMs: visualTimeAt(composition, 0),
     })

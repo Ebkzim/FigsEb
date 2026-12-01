@@ -1,9 +1,9 @@
 import { formatTime } from '@figseb/core'
-import type { PcmAudio } from '@figseb/media'
 import { AnimatePresence, motion } from 'motion/react'
-import { useRef, type PointerEvent } from 'react'
+import { memo, useRef, type PointerEvent } from 'react'
 import { useAnimationFrame } from '../../hooks/useAnimationFrame'
 import { useSounding } from '../../hooks/useClock'
+import type { LazyClip } from '../../lib/clip'
 import type { PreviewClock } from '../../lib/clock'
 import { Icon } from '../../ui/Icon'
 import styles from './Transport.module.css'
@@ -11,10 +11,10 @@ import styles from './Transport.module.css'
 interface TransportProps {
   readonly clock: PreviewClock
   readonly durationMs: number
-  readonly clip: PcmAudio | null
+  readonly clip: LazyClip | null
 }
 
-export function Transport({ clock, durationMs, clip }: TransportProps) {
+export const Transport = memo(function Transport({ clock, durationMs, clip }: TransportProps) {
   const sounding = useSounding(clock)
   const fill = useRef<HTMLSpanElement>(null)
   const time = useRef<HTMLSpanElement>(null)
@@ -31,13 +31,13 @@ export function Transport({ clock, durationMs, clip }: TransportProps) {
   const seekTo = (event: PointerEvent<HTMLDivElement>) => {
     const rect = event.currentTarget.getBoundingClientRect()
     const ratio = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width))
-    void clock.seek(ratio * durationMs, clip)
+    void clock.seek(ratio * durationMs, clock.sounding && clip ? clip.get() : null)
   }
 
   const toggle = () => {
     if (!clip) return
     if (sounding) clock.mute()
-    else void clock.unmute(clip)
+    else void clock.unmute(clip.get())
   }
 
   if (durationMs <= 0) return null
@@ -95,4 +95,4 @@ export function Transport({ clock, durationMs, clip }: TransportProps) {
       </span>
     </div>
   )
-}
+})
