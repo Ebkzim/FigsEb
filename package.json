@@ -17,7 +17,9 @@
     "apps/*"
   ],
   "scripts": {
+    "start": "node scripts/dev.mjs --open",
     "dev": "node scripts/dev.mjs",
+    "doctor": "node scripts/doctor.mjs",
     "dev:web": "npm run dev -w @figseb/web",
     "dev:server": "npm run dev -w @figseb/server",
     "start:server": "npm run start -w @figseb/server",
