@@ -8,6 +8,8 @@ export const ERROR_CODES = [
   'duration-exceeded',
   'decode-failed',
   'encode-failed',
+  'unsupported-codec',
+  'no-video-track',
   'unsupported-browser',
   'permission-denied',
   'no-audio-track',

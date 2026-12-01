@@ -23,6 +23,7 @@ describe('validate', () => {
     expect(codeOf(() => assertFileSize('image', 0))).toBe('empty-file')
     expect(codeOf(() => assertFileSize('image', LIMITS.imageBytes + 1))).toBe('file-too-large')
     expect(codeOf(() => assertFileSize('video', LIMITS.imageBytes + 1))).toBeNull()
+    expect(codeOf(() => assertFileSize('video', LIMITS.videoBytes + 1))).toBe('file-too-large')
   })
 
   it('checks dimensions', () => {
@@ -39,6 +40,10 @@ describe('validate', () => {
     expect(codeOf(() => assertDuration(Number.NaN))).toBe('decode-failed')
     expect(codeOf(() => assertDuration(LIMITS.mediaMaxMs + 1))).toBe('duration-exceeded')
     expect(codeOf(() => assertDuration(1_000))).toBeNull()
+    expect(codeOf(() => assertDuration(LIMITS.mediaMaxMs + 1, LIMITS.videoMaxMs))).toBeNull()
+    expect(codeOf(() => assertDuration(LIMITS.videoMaxMs + 1, LIMITS.videoMaxMs))).toBe(
+      'duration-exceeded',
+    )
   })
 
   it('validates hex colors', () => {

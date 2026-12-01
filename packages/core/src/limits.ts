@@ -2,7 +2,7 @@ const MIB = 1024 * 1024
 
 export const LIMITS = {
   imageBytes: 20 * MIB,
-  videoBytes: 64 * MIB,
+  videoBytes: 2048 * MIB,
   audioBytes: 25 * MIB,
   imageMinSide: 16,
   imageMaxSide: 8000,
@@ -10,6 +10,7 @@ export const LIMITS = {
   gifMaxFrames: 300,
   gifMaxDecodedBytes: 256 * MIB,
   mediaMaxMs: 180_000,
+  videoMaxMs: 600_000,
   windowMinMs: 100,
   outputMaxSide: 512,
   stickerSide: 512,
