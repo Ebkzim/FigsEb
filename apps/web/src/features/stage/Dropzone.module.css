@@ -1,0 +1,52 @@
+.zone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  width: min(440px, 100%);
+  aspect-ratio: 1;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    var(--shadow);
+  transition: box-shadow var(--base) var(--ease);
+}
+
+.zone:not(:disabled):hover {
+  box-shadow:
+    inset 0 0 0 1px var(--line-strong),
+    var(--shadow);
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: var(--space-2);
+  border-radius: 50%;
+  background: var(--invert-bg);
+  color: var(--invert-text);
+  transition: transform var(--base) var(--ease);
+}
+
+.zone:not(:disabled):hover .icon {
+  transform: scale(1.08);
+}
+
+.title {
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.sub {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.zone[data-busy] .sub {
+  opacity: 0;
+}
