@@ -59,26 +59,6 @@
   color: var(--muted);
 }
 
-.done {
-  display: grid;
-  place-items: center;
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  background: var(--invert-bg);
-  color: var(--invert-text);
-}
-
-.pulse {
-  display: grid;
-  place-items: center;
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  background: var(--sunken);
-  animation: pulse 1.2s var(--ease) infinite;
-}
-
 .spinner {
   width: 28px;
   height: 28px;
@@ -130,12 +110,5 @@
 @keyframes spin {
   to {
     transform: rotate(360deg);
-  }
-}
-
-@keyframes pulse {
-  50% {
-    transform: scale(0.92);
-    opacity: 0.6;
   }
 }
