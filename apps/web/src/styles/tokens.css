@@ -1,0 +1,52 @@
+:root {
+  color-scheme: light dark;
+  --bg: #fafafa;
+  --surface: #ffffff;
+  --sunken: #f2f2f2;
+  --line: #e6e6e6;
+  --line-strong: #cccccc;
+  --text: #0a0a0a;
+  --muted: #6e6e6e;
+  --faint: #b4b4b4;
+  --invert-bg: #0a0a0a;
+  --invert-text: #fafafa;
+  --checker: #ececec;
+  --thumb: #ffffff;
+  --overlay: rgb(250 250 250 / 72%);
+  --shadow: 0 1px 2px rgb(0 0 0 / 4%), 0 12px 32px -12px rgb(0 0 0 / 14%);
+
+  --radius: 4px;
+  --radius-sm: 2px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+
+  --font: 'Geist Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'Geist Mono Variable', ui-monospace, 'SFMono-Regular', monospace;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --fast: 140ms;
+  --base: 240ms;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0a0a0a;
+    --surface: #111111;
+    --sunken: #171717;
+    --line: #1f1f1f;
+    --line-strong: #333333;
+    --text: #ededed;
+    --muted: #8c8c8c;
+    --faint: #4a4a4a;
+    --invert-bg: #ededed;
+    --invert-text: #0a0a0a;
+    --checker: #1a1a1a;
+    --thumb: #2a2a2a;
+    --overlay: rgb(10 10 10 / 72%);
+    --shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 16px 40px -16px rgb(0 0 0 / 70%);
+  }
+}
