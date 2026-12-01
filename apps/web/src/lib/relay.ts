@@ -1,4 +1,4 @@
-const BASE = (import.meta.env.VITE_FIGSEB_SERVER ?? '').replace(/\/+$/, '')
+const BASE = (import.meta.env.VITE_FIGSEB_SERVER ?? 'http://127.0.0.1:8787').replace(/\/+$/, '')
 
 export const relayEnabled = BASE !== ''
 

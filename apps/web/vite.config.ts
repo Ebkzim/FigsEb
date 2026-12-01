@@ -2,8 +2,10 @@ import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
+const DEFAULT_RELAY = 'http://127.0.0.1:8787'
+
 function relayOrigin(): string | null {
-  const value = process.env.VITE_FIGSEB_SERVER
+  const value = process.env.VITE_FIGSEB_SERVER ?? DEFAULT_RELAY
   if (!value) return null
   try {
     return new URL(value).origin
@@ -43,7 +45,6 @@ function contentSecurityPolicy(): Plugin {
 }
 
 export default defineConfig({
-  base: process.env.FIGSEB_BASE ?? '/',
   plugins: [
     react(),
     contentSecurityPolicy(),
