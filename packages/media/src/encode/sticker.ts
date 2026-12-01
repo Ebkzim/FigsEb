@@ -46,6 +46,7 @@ export interface ExportResult {
   readonly extension: string
   readonly side: number
   readonly durationMs: number | null
+  readonly hasAudio: boolean
 }
 
 const FADE_MS = 12
@@ -86,7 +87,15 @@ async function exportWebp(request: ExportRequest): Promise<ExportResult> {
   request.onProgress?.(0.5)
   const blob = await encodeWebp(canvas)
   request.onProgress?.(1)
-  return { blob, format: 'webp', mimeType: 'image/webp', extension: 'webp', side, durationMs: null }
+  return {
+    blob,
+    format: 'webp',
+    mimeType: 'image/webp',
+    extension: 'webp',
+    side,
+    durationMs: null,
+    hasAudio: false,
+  }
 }
 
 async function exportVideo(request: ExportRequest): Promise<ExportResult> {
@@ -159,6 +168,7 @@ async function exportVideo(request: ExportRequest): Promise<ExportResult> {
     extension: format,
     side,
     durationMs: window.durationMs,
+    hasAudio: request.audio !== null,
   }
 }
 
