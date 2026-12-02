@@ -24,7 +24,7 @@
   <a href="#recursos"><img src="https://img.shields.io/badge/processamento-100%25%20local-111?style=flat-square" alt="local"></a>
 </p>
 
-<p align="center">Crie figurinhas com som para o WhatsApp a partir de vídeos, GIFs ou imagens. Você recorta o trecho, escolhe o som, vê como fica na conversa e envia direto para o seu WhatsApp. Todo o processamento acontece na sua máquina.</p>
+https://github.com/user-attachments/assets/fca7e565-628f-4712-acb6-1d00513f3658
 
 ## Instalação
 
