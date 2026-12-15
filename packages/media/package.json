@@ -13,7 +13,7 @@
   "dependencies": {
     "@figseb/core": "1.2.0",
     "@jsquash/webp": "1.5.0",
-    "@mediabunny/aac-encoder": "1.66.5",
+    "@mediabunny/aac-encoder": "1.66.7",
     "gifuct-js": "2.1.2",
     "mediabunny": "1.66.5"
   }
